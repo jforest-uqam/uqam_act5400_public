@@ -1,0 +1,580 @@
+# Crédibilité linéaire exacte {#sec-credibilite-lineaire-exacte}
+
+Les objectifs du chapitre sont:\
+- Connaître les distributions de la famille exponentielle linéaire;\
+- Trouver la forme conjuguée de l’hétérogénéité à partir de la distribution conditionnelle;\
+- Pouvoir transformer la distribution de l’hétérogénéité;\
+- Comprendre sous quelles conditions l’approximation linéaire de Bühlmann est égale à la prime bayésienne;\
+- Pouvoir calculer les différents types de primes sous la forme générale proposée dans le chapitre.
+
+------------------------------------------------------------------------
+
+## Introduction {#sec-introduction-2}
+
+Dans le modèle de crédibilité de Bühlmann, nous avons vu plus que dans certaines situations, la prime de crédibilité linéaire était identique à la prime bayésienne. C’est un résultat qui a été remarqué rapidement après la publication du modèle de Bühlmann en 1967. Il s’agit du théorème de W.S Jewell publié en 1977:
+
+------------------------------------------------------------------------
+
+::: {#thm-unlabeled-div-54}
+La prime bayésienne est égale à la prime de crédibilité linéaire de Bühlmann lorsque les conditions suivantes sont vérifiées:\
+i) La variable aléatoire conditionnelle $S_t|\Theta=\theta$ est membre de la famille exponentielle linéaire.\
+ii) La variable aléatoire $\Theta$ modélisant l’hétérogénéité est conjuguée à la variable aléatoire $S_t|\Theta$.\
+iii) La variance de la variable aléatoire $S_t|\Theta=\theta$ est constante pour tous $t=1,...,T$.
+:::
+
+------------------------------------------------------------------------
+
+L’un des objectifs de ce chapitre est d’analyser ce théorême. Pour y parvenir, nous débuterons pas une analyse des distributions de la famille exponentielle linéaire. Ensuite, nous verrons la forme nécessaire à la distribution de l’hétérogénéité pour qu’elle soit conjuguée à la distribution conditionnelle.
+
+------------------------------------------------------------------------
+
+## Distributions de la famille exponentielle {#sec-distributions-de-la-famille-exponentielle}
+
+Dans la littérature en probabilité, il existe plusieurs familles de distributions, où chaque membre d’une même famille partage des propriétés communes aux autres membres. Travailler de manière générale avec des familles de distributions, plutôt que d’énumérer toutes les possibilités comportent plusieurs avantages.
+
+------------------------------------------------------------------------
+
+Bien que cela dépasse le cadre du cours, il est à noter que les distributions de la famille exponentielle sont utilisées pour la théorie des modèles linéaires généralisés (ou *Generalized Linear Models*, souvent simplement appelée GLM).
+
+------------------------------------------------------------------------
+
+### Caractéristiques des distributions {#sec-caracteristiques-des-distributions}
+
+On suppose une variable aléatoire $Y$, et on utilisera la notation $f(y)$ pour la fonction de densité, mais aussi pour la fonction probabilité dans le cas où $Y$ est discret. La fonction de densité, et la fonction de probabilité, des membres de la famille exponentielle linéaire peut s’écrire sous la forme:
+
+$$f(y) = c(y, \phi) \exp\left[ \frac{y \omega - a(\omega)}{\phi}\right].$$
+
+Le paramètre $\omega$ est appelé **paramètre canonique** de la distribution, et $\phi$ est le **paramètre de dispersion** de la distribution.
+
+Par définition, toutes les distributions ayant une fonction de densité (ou une fonction de probabilité) pouvant s’écrire sous la forme précédente sont dites membres de la famille exponentielle linéaire.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-55}
+La constate de normalisation qu’on peut noter $B(\omega, \phi)$ correspond à:
+
+$$B(\omega, \phi) = \exp\left[ \frac{a(\omega)}{\phi}\right] =  \int_D c(y, \phi) \exp\left[ \frac{y \omega}{\phi}\right]dy$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#thm-unlabeled-div-56}
+L’espérance de $Y$ s’exprime comme:
+
+$$E[Y] = a'(\omega)$$
+
+où $a'(\omega)$ est la première dérivée de $a(\omega)$ par rapport à $\omega$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#thm-unlabeled-div-57}
+La variance de $Y$ s’exprime comme:
+
+$$Var[Y] = \phi a''(\omega)$$
+
+avec $a''(\omega)$ la seconde dérivée de $a(\omega)$ par rapport à $\omega$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-58}
+La log-densité d’une variable aléatoire $Y$ membre de la famille exponentielle linéaire s’exprime comme:
+
+$$\begin{eqnarray*}
+\ln(f(y)) &=& \ln(c(y, \phi)) + \left[ \frac{y \omega - a(\omega)}{\phi}\right] \\
+&=& \ln(c(y, \phi)) + \frac{y \omega}{\phi} - \frac{a(\omega)}{\phi}.
+\end{eqnarray*}$$
+:::
+
+Plusieurs distributions connues font partie de la famille exponentielle linéaire et il est souvent plus facile de travailler avec la log-densité:
+
+------------------------------------------------------------------------
+
+### Loi binomiale {#sec-loi-binomiale}
+
+On suppose que $Y \sim Bin(n,p)$. Ainsi nous avons:
+
+$$\Pr[Y=y] = \binom{n}{y} p^y (1-p)^{n-y}$$
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-59}
+La binomiale est membre de la famille exponentielle linéaire, avec:
+
+$$\begin{eqnarray*}
+c(y, \phi) &=& \binom{n}{y}\\
+\omega &=& \ln\left(\frac{p}{1-p}\right) \\
+a(\omega) &=& n \ln(1+e^{\omega})\\
+\phi &=& 1
+\end{eqnarray*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-60}
+La fonction $\ell()$ qui permet de passer du paramètre $p$ à $\omega$ est appelé la **fonction de lien**:
+
+$$\omega = \ell(p)$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-61}
+La fonction de lien naturelle, ou **canonique**, de la binomiale est la fonction *logit*:
+
+$$\begin{eqnarray*}
+\omega &=& \ell(p) = \ln\left(\frac{p}{1-p}\right)
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-62}
+Calculez l’espérance et la variance de la binomiale.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Loi de Poisson {#sec-loi-de-poisson}
+
+On suppose que $Y \sim Poisson(\lambda)$. Ainsi:
+
+$$Pr[Y=y] = \frac{\lambda^y e^{-\lambda}}{y!}$$
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-63}
+La Poisson est membre de la famille exponentielle linéaire, avec:
+
+$$\begin{eqnarray*}
+c(y, \phi) &=& \frac{1}{y!}\\
+\omega &=& \ln(\lambda)  \\
+a(\omega) &=& \lambda \\
+\phi &=& 1
+\end{eqnarray*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-64}
+La fonction de lien naturelle, ou **canonique**, de la Poisson est la fonction *logarithmique*:
+
+$$\begin{eqnarray*}
+\omega &=& \ell(\lambda) = \ln(\lambda)
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-65}
+Calculez l’espérance et la variance de la Poisson.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Loi normale (gaussienne) {#sec-loi-normale-gaussienne}
+
+On suppose que $Y \sim Normal(\mu, \sigma^2)$. Ainsi:
+
+$$f(y) = \frac{1}{\sqrt{2 \pi \sigma^2}} \exp\left(-\frac{1}{2\sigma^2} (y-\mu)^2\right)$$
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-66}
+La normale est membre de la famille exponentielle linéaire, avec:
+
+$$\begin{eqnarray*}
+\ln(c(y, \phi)) &=& \ln \sigma - \ln(\sqrt{2 \pi}) - \frac{y^2/2}{\sigma^2}\\
+\omega &=& \mu \\
+a(\omega) &=& \mu^2/2\\
+\phi &=& \sigma^2
+\end{eqnarray*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-67}
+La fonction de lien naturelle, ou **canonique**, de la Normale est la fonction *identité*:
+
+$$\begin{eqnarray*}
+\omega &=& \ell(\mu) = \mu
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-68}
+Montrez que l’espérance et la variance de la normale sont égaux à $$\begin{eqnarray*}
+E[Y] &=& \mu \\
+Var[Y] &=& \sigma^2
+\end{eqnarray*}$$
+:::
+
+### Loi gamma {#sec-loi-gamma}
+
+On suppose que $Y \sim gamma(\alpha, \tau)$. Ainsi:
+
+$$\begin{eqnarray*}
+f(y) = \frac{\tau^{\alpha}}{\Gamma(\alpha)} y^{\alpha-1} \exp(-\tau y).
+\end{eqnarray*}$$
+
+------------------------------------------------------------------------
+
+La gamma généralise deux distributions très connues en statistique:\
+1- La distribution exponentielle lorsque $\alpha = 1$.\
+2- La distribution $\chi^2$ lorsque $\alpha = \tfrac{p}{2}$ et $\tau = \tfrac{1}{2}$.
+
+------------------------------------------------------------------------
+
+Une autre paramétrisation de la gamme est possible lorsque $\alpha = \delta$ et $\tau = \tfrac{\delta}{\mu}$. Sous cette forme, la densité peut s’exprimer comme:
+
+$$\begin{eqnarray*}
+f(y) = \left(\frac{\delta}{\mu}\right)^{\delta} \frac{1} {\Gamma(\delta)} y^{\delta-1} \exp\left(-\frac{\delta y}{\mu}\right)
+\end{eqnarray*}$$
+
+Cette forme est plus simple pour lier la gamma à la famille exponentielle linéaire. D’ailleurs, c’est souvent cette dernière paramétrisation de la gamma est qui est utilisée dans la théorie des GLM.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-69}
+La gamma est membre de la famille exponentielle linéaire, avec:
+
+$$\begin{eqnarray*}
+c(y, \phi) &=& \delta \log(\delta) - \log\left(\Gamma(\delta)\right) + (\delta-1) \log(y)\\
+\omega &=& -\frac{1}{\mu} \\
+a(\omega) &=& -\log(-\omega)\\
+\phi &=& \frac{1}{\delta}
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-70}
+La fonction de lien naturelle, ou **canonique**, de la gamma est la fonction *inverse*:
+
+$$\begin{eqnarray*}
+\omega &=& \ell(\mu) = -\frac{1}{\mu}
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-71}
+Montrez que l’espérance et la variance de la normale sont égaux à $$\begin{eqnarray*}
+E[Y] &=& \mu \\
+Var[Y] &=& \frac{\mu^2}{\delta}
+\end{eqnarray*}$$
+:::
+
+**Exercice à faire à la maison**
+
+------------------------------------------------------------------------
+
+## Forme des distributions conditionnelles et *a priori* {#sec-forme-des-distributions-conditionnelles-et-a-priori}
+
+::: {#thm-unlabeled-div-72}
+La prime bayésienne est égale à la prime de crédibilité linéaire de Bühlmann lorsque les conditions suivantes sont vérifiées:\
+i) La variable aléatoire conditionnelle $S_t|\Theta=\theta$ est membre de la famille exponentielle linéaire.\
+ii) La variable aléatoire $\Theta$ modélisant l’hétérogénéité est conjuguée à la variable aléatoire $S_t|\Theta$.\
+iii) La variance de la variable aléatoire $S_t|\Theta=\theta$ est constante pour tous $t=1,...,T$.
+:::
+
+------------------------------------------------------------------------
+
+Nous venons de voir ce qu’une une variable aléatoire de la famille exponentielle linéaire. Nous analysons maintenant la seconde partie du théorême.
+
+------------------------------------------------------------------------
+
+Au lieu de travailler avec une variable aléatoire $Y$, reprenons une variable aléatoire représentant la sinistralité de l’assuré $i$ au temps $t$. En laissant de côté l’indice $i$ par simplicité, on suppose donc que nous travaillons avec la distribution conditionnelle $S_t|\Theta$ et une hétérogénéité $\Theta$.
+
+------------------------------------------------------------------------
+
+::: {#prp-propforme}
+Si la fonction de densité de la variable aléatoire $S_t|\Theta$ fait partie de la famille exponentielle linéaire et peut s’exprimer comme:
+
+$$f(s_t|\Theta=\theta) = c(s_t, \phi) \exp\left[ \frac{s_t \theta - a(\theta)}{\phi}\right]$$
+
+et que la densité de $\Theta$ de paramètres $\kappa_1$ et $\kappa_2$, peut s’exprimer comme:
+
+$$g(\theta) = \frac{\exp(\kappa_1 \theta - \kappa_2 a(\theta))}{d(\kappa_1, \kappa_2)}$$ où $a(\theta)$ est le même que celui observé dans la densité conditionnelle $f(s_t|\Theta=\theta)$, alors la distribution de la variable aléatoire $\Theta$ est conjuguée à la distribution de $S_t|\Theta$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-73}
+Si $\Theta$ est une variable aléatoire continue, montrez que:
+
+$$d(\kappa_1, \kappa_2) = \int_{D} \exp(\kappa_1 \theta - \kappa_2 a(\theta)) d\theta$$
+:::
+
+**Exercice à faire à la maison**
+
+------------------------------------------------------------------------
+
+### Fonctions de lien canoniques {#sec-fonctions-de-lien-canoniques}
+
+Nous avons vu que la Poisson est membre de la famille exponentielle linéaire. Ainsi, lorsque $Y \sim Poisson(\lambda)$, nous avions:
+
+$$\begin{eqnarray*}
+c(y, \phi) &=& \frac{1}{y!}\\
+\omega &=& \ln(\lambda)  \\
+a(\omega) &=& \lambda \\
+\phi &=& 1
+\end{eqnarray*}$$
+
+et donc:
+
+$$Pr[Y=y] = \frac{\lambda^y e^{-\lambda}}{y!} = \frac{1}{y!} \exp(y \ln(\lambda) - \lambda)$$
+
+------------------------------------------------------------------------
+
+Si on travaille maintenant avec une distribution conditionnelle $S_t|\Theta=\theta \sim Poisson(\theta)$, nous avons:
+
+$$Pr[S_t=s_t|\Theta=\theta] = \frac{\theta^{s_t} e^{-\theta}}{s_t!} = \frac{1}{s_t!} \exp(s_t \ln(\theta) - \theta) \ne \frac{1}{s_t!} \exp(s_t \theta - \theta)$$
+
+En comparaison avec la proposition [-@prp-propforme], nous n’avons pas $s_t \theta$ dans la fonction de probabilité, mais plutôt $s_t \ln(\theta)$.
+
+------------------------------------------------------------------------
+
+Comme nous l’avons vu dans notre survol des distributions de la famille exponentielle linéaire, il faut utiliser la fonction de lien canonique des distributions pour avoir l’expression $s_t \theta$ dans la fonction de densité (seule la loi normale avec sa fonction de lien canonique identitté peut directement s’exprimer dans la forme voulue).
+
+------------------------------------------------------------------------
+
+## Transformation de l’hétérogénéité {#sec-transformation-de-lheterogeneite}
+
+Sachant que n’importe quelle distribution conditionnelle de forme $f(s_t|\Theta=\theta) = c(s_t, \phi) \exp\left[ \frac{s_t \theta - a(\theta)}{\phi}\right]$ est conjuguée à une distribution $g(\theta) = \frac{\exp(\kappa_1 \theta - \kappa_2 a(\theta))}{d(\kappa_1, \kappa_2)}$, la solution est de proposer d’utiliser la fonction de lien canonique pour transformer l’hétérogénéité $\Theta$.
+
+------------------------------------------------------------------------
+
+En supposant la fonction de lien canonique pour transformer $\Theta$. Ainsi, en supposant $\Theta^* = \ell(\Theta)$, on pourrait avoir:
+
+$$f(s_t|\Theta^*=\theta^*) = c(s_t, \phi) \exp\left[ \frac{s_t \theta^* - a(\theta^*)}{\phi}\right]$$
+
+et ainsi obtenir une densité conjuguée de la variable aléatoire $\Delta$ pouvant s’exprimer comme:
+
+$$g(\theta^*) = \frac{\exp(\kappa_1 \theta^* - \kappa_2 a(\theta^*))}{d(\kappa_1, \kappa_2)}$$
+
+La proposition [-@prp-propforme] s’appliquerait simplement sur l’hétérogénéité $\Theta^* = \ell(\Theta)$.
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-74}
+On reprend le cas avec $S_t|\Theta = \theta$, une Poisson de paramètre $\theta$.
+
+a.  Vérifiez que $\Theta^* = \ell(\Theta)$, avec la fonction de lien canonique de la Poisson permet d’exprimer:
+
+$$f(s_t|\Theta^*=\theta^*) = c(s_t, \phi) \exp\left[ \frac{s_t \theta^* - a(\theta^*)}{\phi}\right]$$
+
+b.  Proposez une forme de la distribution de l’hétérogénéité qui serait conjuguée à la Poisson.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+L’exemple précédent signifie la distribution $S_{t}|\Theta^* = \theta^* \sim Poisson(\exp(\theta^*))$ est conjuguée avec la variable aléatoire $\Theta^*$ ayant une densité s’exprimant comme
+
+$$\begin{eqnarray*}
+g(\theta^*) &=& \frac{\exp(\kappa_1 \theta^* - \kappa_2 \exp(\theta^*) )}{d(\kappa_1, \kappa_2)}
+\end{eqnarray*}$$
+
+Bien que ce soit une résultat intéressant, ce n’est pas exactement ce qu’on cherchait dans notre questionnement initial. On cherche en effet à trouver la distribution de $\Theta$ qui est conjuguée à $S_{t}|\Theta = \theta$ et non la distribution de $\Theta^*$ qui est conjuguée $S_{t}|\Theta^* = \theta^*$.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-75}
+Pour obtenir la densité de $\Theta$ à partir de la densité de $\Theta^* = \ell(\Theta)$, nous devons effectuer un changement de variable. On se rappelle qu’un changement de variable implique l’ajout d’un jacobien dans la fonction de densité.
+:::
+
+**Revoir le cours MAT1700**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-76}
+Toujours en suite du cas de la Poisson:\
+a) Exprimez la densité de l’hétérogénéité conjuguée en fonction de $\Theta$;\
+b) Trouvez la densité *a posteriori* de $\Theta|s_1, \ldots, s_T$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-77}
+On suppose que $S_t|\Theta = \theta$ est une distribution de Bernouilli de paramètre $\theta$.\
+a) Proposez une forme de la distribution de l’hétérogénéité qui serait conjuguée à $\Pr(S_t = s_t|\Theta)$.\
+b) Trouvez la densité *a posteriori* de $\Theta|s_1, \ldots, s_T$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Calcul des primes {#sec-calcul-des-primes}
+
+La forme générale de la distribution conditionnelle et de la distribution de l’hétérogénéité nous permet de trouver des équations simples pour le calcul des différentes primes. On peut aussi montrer que les modèles avec une distribution de la famille exponentielle linéaire et une hétérogénéité conjuguée génèrent une prime de crédibilité linéaire identique à la prime prédictive.
+
+------------------------------------------------------------------------
+
+### Prime de risque {#sec-prime-de-risque}
+
+::: {#prp-unlabeled-div-78}
+Pour la distribution conditionnelle et la distribution de l’hétérogénéité définies dans la proposition [-@prp-propforme], la prime de risque s’exprime comme:
+
+$$\begin{eqnarray*}
+\mu(\Theta) &=& E[S_t|\Theta] = a'(\Theta) =  \frac{\delta}{\delta \Theta} a(\Theta)
+\end{eqnarray*}$$
+:::
+
+**Développement**
+
+Voir la preuve au début du chapitre.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-79}
+On suppose que $S_t|\Theta \sim Normal(\Theta, \sigma^2)$, calculez la prime de risque.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Prime collective {#sec-prime-collective}
+
+::: {#prp-unlabeled-div-80}
+Pour la distribution conditionnelle et la distribution de l’hétérogénéité définies dans la proposition [-@prp-propforme], la prime collective s’exprime comme:
+
+$$\mu = E[\mu(\Theta)] = \frac{\kappa_1}{\kappa_2}.$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-81}
+Vérifiez le résultat précédent avec les cas de la Poisson-gamma et de la binomiale-béta.
+:::
+
+**Développement à faire en exercice**
+
+------------------------------------------------------------------------
+
+### Prime prédictive {#sec-prime-predictive}
+
+::: {#prp-unlabeled-div-82}
+Pour la distribution conditionnelle et la distribution de l’hétérogénéité définies dans la proposition [-@prp-propforme], la prime bayésienne s’exprime comme:
+
+$$E[\mu(\Theta)|s_1,\ldots,s_T] = \frac{\kappa_1^*}{\kappa_2^*}.$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-83}
+Pour la distribution conditionnelle et la distribution de l’hétérogénéité définies dans la proposition [-@prp-propforme], l’approximation linéaire de la prime bayésienne est exacte et s’exprime comme:
+
+$$E[\mu(\Theta)|s_1,\ldots, s_T] = \mathbf{Z} \overline{S} + (1- \mathbf{Z}) \mu,$$
+
+avec un coefficient de crédibilité égal à:
+
+$$\mathbf{Z} =  \frac{T}{\kappa_2 + T}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+En d’autres mots, si nous pouvons exprimer la densité conditionnelle et la densité de l’hétérogénéité sous les formes de la proposition [-@prp-propforme], les primes de crédibilité linéaires calculées par l’approche de Bühlmann sont exactes.
+
+------------------------------------------------------------------------
+
+### Généralisation des propositions sur les primes {#sec-generalisation-des-propositions-sur-les-primes}
+
+Dans une section précédente, nous avions vu qu’il fallait parfois proposer une transformation $\Theta^* = \ell(\Theta)$ pour pouvoir utiliser la proposition [-@prp-propforme]. Il convient de vérifier ici de quelle manière cette transformation affecte le calcul des primes.
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-84}
+On suppose que $S_t|\Theta = \theta$ est une distribution de Poisson de paramètre $\theta$, et que $\Theta$ suit une gamma de paramètres $\alpha, \tau$. Avec la notation utilisant $\kappa_1$ et $\kappa_2$, trouvez
+
+a.  la prime de risque,
+b.  la prime collective,
+c.  la prime bayésienne,
+d.  le coefficient de crédibilité $\mathbf{Z}$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-85}
+On suppose que $S_t|\Theta = \theta$ est une distribution de Bernoulli de paramètre $\theta$, et que $\Theta$ suit une beta de paramètres $\alpha, \beta$. Avec la notation utilisant $\kappa_2$ et $\kappa_1$, trouvez
+
+a.  la prime de risque,
+b.  la prime collective,
+c.  la prime bayésienne,
+d.  le coefficient de crédibilité $\mathbf{Z}$.
+:::
+
+**Développement à faire en exercice**
+
+------------------------------------------------------------------------
+
+## Exercices {#sec-exercices-5}
+
+1- Prouvez que les densités suivantes de la variable aléatoire $S_t|\Theta=\theta$ sont membres de la famille exponentielle en trouvant $c(s_t, \phi)$ et $a(\theta)$ pour chacune d’elles:
+
+a.  Binomiale$(n, \theta)$, où $n$ est connu;\
+b.  Normale($\theta$, $\sigma^2$), où $\sigma^2$ est connu;\
+c.  Gamma($\theta$, $\lambda$), où $\lambda$ est connu;\
+d.  Exponentielle($\theta$).
+
+------------------------------------------------------------------------
+
+2 - En utilisant la notation de théorême de Jewell, démontrez que la densité de $S_t|\Theta=\theta \sim Gamma(a, \theta)$ est conjuguée à celle de $\Theta \sim Gamma(\alpha, \tau)$ et trouvez les paramètres de la distribution de $\Theta$ *a posteriori*.
+
+------------------------------------------------------------------------
+
+3- Pour le cas $S_t|\Theta=\theta \sim Geometrique(\theta)$ avec $\Theta \sim Beta(\alpha, \beta)$, trouvez $c(s_t, \phi)$, $a(\theta)$, $\kappa_1$ et $\kappa_2$ selon le modèle de Jewell.
+
+------------------------------------------------------------------------
+
+4- On suppose $S_t|\theta \sim Exponentielle(\theta)$, de moyenne $\frac{1}{\theta}$.
+
+a.  Trouvez la forme de la distribution de $\Theta$ conjuguée à $S_t|\Theta=\theta$;\
+b.  Si le domaine de $\Theta \in [0, \infty)$, quelle est la distribution en a)?
+
+------------------------------------------------------------------------
+
+5- Par le modèle de Jewell, prouvez que vous êtes dans le cas Normale/Normale si $c(s_t, \phi) = \frac{1}{\sqrt{2 \pi}} \exp(-\frac{s_t^2}{2}), -\infty < s_t < \infty$. De plus, trouvez les paramètres de la densité conditionnelle et les paramètres de la distribution de l’hétérogénéité conjuguée.
+
+------------------------------------------------------------------------
+
+6- Complétez les démonstrations des notes de cours qui n’ont pas été faites en classe.
+
+------------------------------------------------------------------------

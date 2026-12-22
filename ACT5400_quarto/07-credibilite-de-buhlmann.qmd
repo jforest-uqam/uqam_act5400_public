@@ -1,0 +1,903 @@
+# Crédibilité de Bühlmann {#sec-credibilite-de-buhlmann}
+
+Les objectifs du chapitre sont:
+
+- Comprendre ce qu’est une prime de crédibilité linéaire;\
+- Comprendre comment utiliser l’approximation de Bühlmann pour un modèle paramétrique;\
+- Pouvoir tarifer un assuré en utilisant le modèle de Bühlmann;\
+- Pouvoir utiliser les estimateurs non-paramétriques du modèle de Bühlmann, et pouvoir montrer qu’ils sont sans biais.
+
+------------------------------------------------------------------------
+
+## Problèmes de la crédibilité bayésienne {#sec-problemes-de-la-credibilite-bayesienne}
+
+Les résultats mathématiques obtenus par les modèles de crédibilité bayésienne pour les distributions conjuguées sont souvent très utiles. La prime *a priori* et la prime prédictive s’expriment dans des formes fermées simples, et il est très rapide de mettre à jour annuellement la prime d’un assuré en fonction des nouveaux sinistres qu’il aurait pu avoir dans l’année.
+
+------------------------------------------------------------------------
+
+Par contre, les modèles de crédibilité ne sont pas sans défaut. Contrairement aux exercices que nous pouvons voir dans les livres, les paramètres des modèles de crédibilité ne tombent pas du ciel et doivent être estimés à l’aide de données d’assurance. Les actuaires doivent ainsi appliquer méthodes d’estimation paramétrique qui sont parfois difficiles, et qui ne sont habituellement pas vues dans les cours de baccalauréat.
+
+------------------------------------------------------------------------
+
+Un autre problème des modèles de crédibilité bayésienne est la structure paramétrique forte demandée. Même si les primes de crédibilité d’un modèle Poisson-gamma sont élégantes, le sous-entendu fort du modèle est que le nombre de réclamations d’un assuré, conditionnellement à son paramètre d’hétérogénéité, soit une Poisson, et que l’hétérogénéité du portefeuille soit distribuée selon une loi gamma. Rien ne nous garantit que de vraies données d’assurance aient de telles distributions.
+
+Dans la théorie statistique, une mauvaise spécification des distributions mènent souvent à des biais dans les estimateurs. En d’autres mots, si les données ne suivent pas exactement ce qui est supposé dans le modèle de crédibilité, les primes calculées pourraient être incorrectes.
+
+------------------------------------------------------------------------
+
+Pour palier au risque d’une mauvaise spécification des distributions, l’approche usuelle est de passer à une analyse non-paramétrique des données. Cela signifie d’analyser les données, et même de générer des estimateurs et des prévisions sans supposer un modèle paramétrique préalablement défini. On dit souvent qu’une approche non-paramétrique laisserait davantage *parler* les données, au lieu de les forcer à avoir une forme paramétrique précise.
+
+Le modèle de crédibilité linéaire de Bühlmann peut être vu comme une telle approche.
+
+------------------------------------------------------------------------
+
+## Coefficient de crédibilité de Bühlmann {#sec-coefficient-de-credibilite-de-buhlmann}
+
+Le modèle de Bühlmann (dans un article publié en 1967) peut être vu comme une alternative aux modèles bayésiens. L’approche de Bühlmann est en effet basée sur les mêmes hypothèses générales que le modèle de crédibilité bayésien, à savoir
+
+i.  qu’il existe une forme d’hétérogénéité dans le portefeuille, et\
+ii. que la dépendance entre les réalisations d’un même assuré $i$ provient uniquement d’une hétérogénéité cachée notée ici $\Theta$.
+
+------------------------------------------------------------------------
+
+L’idée du modèle de crédibilité de Bühlmann est de restreindre, pour un assuré $i$, la prime prédictive à avoir une forme linéaire. Plus précisément, nous cherchons à ce que la prime ait la forme suivante
+
+$$p_{i,T+1} =  \mathsf{Z} \times \overline{S_{i}} + b$$
+
+avec $\overline{S_i} = \frac{1}{T}\sum_{t=1}^T S_{i,t}$, la moyenne des réclamations de l’assuré pour ses périodes passées, soit $t=1, \ldots, T$.
+
+------------------------------------------------------------------------
+
+::: {#prp-Buhlmann}
+Les paramètres $\mathsf{Z}$ et $b$ qui minimisent la fonction $E\left[\left((\mathsf{Z}\overline S_i + b) - S_{i,T+1} \right)^2\right]$ sont:
+
+$$\begin{eqnarray*}
+\mathsf{Z} &=& \frac{Cov[\overline{S}_i, S_{i,T+1}]}{Var[\overline{S}_i]}, \ \text{ et } \ b = (1-\mathsf{Z}) \mu
+\end{eqnarray*}$$
+
+et la prime $p_{i,T+1}$ s’exprime comme:
+
+$$p_{i,T+1} = \mathsf{Z} \overline{S} + (1-\mathsf{Z}) E[\mu(\Theta)]$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Paramètres de structure {#sec-parametres-de-structure}
+
+On débute avec la notation suivante pour l’**espérance conditionnelle** et la **variance conditionnelle**:
+
+$$\begin{eqnarray*}
+\mu(\Theta) &=& E[S_{i,t}|\Theta] \\
+\sigma^2(\Theta) &=& Var[S_{i,t}|\Theta]
+\end{eqnarray*}$$
+
+::: blue2box
+Dans le chapitre sur la crédibilité bayésienne, nous avions vu que la prime de risque $\mu(\Theta)$ est une fonction $\mu()$ qui dépend uniquement de son argument $\Theta$, et que la prime de risque ne dépend ni de $t$, ni de $i$.
+
+La même remarque s’applique à $\sigma^2(\Theta)$: il s’agit d’une fonction $\sigma^2()$ qui dépend uniquement de son argument $\Theta$, et ne dépend ni du contrat $t$, ni de l’assuré $i$.
+:::
+
+------------------------------------------------------------------------
+
+On peut aussi profiter de l’occasion pour rappeler l’important résultat concernant la **covariance conditionnelle**, et impliquant l’indépendance conditionnelle, soit que:
+
+$$\begin{eqnarray*}
+Cov[S_{i,t}, S_{i,s}|\Theta] = 0 \text{, pour } s \ne t.
+\end{eqnarray*}$$
+
+En d’autres mots, lorsque le paramètre d’hétérogénéité $\Theta$ est connu, les variables aléatoires $S_{i,t}$ et $S_{i,s}$ sont indépendantes pour $s \ne t$.
+
+------------------------------------------------------------------------
+
+Par la suite, afin d’obtenir la prime de crédibilité du modèle de Bühlmann, il suffit de développer une séries de résultats qui seront nécessaires aux calculs du coefficient de crédibilité $\mathsf{Z}$.
+
+------------------------------------------------------------------------
+
+#### Définitions {#sec-definitions}
+
+::: {#def-unlabeled-div-42}
+La **moyenne *a priori*** (correspondant aussi à la prime *a priori*, ou à la prime collective) est donnée par:
+
+$$\begin{eqnarray*}
+\mu = E[S_{i,t}] = E[\mu(\Theta)]
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#def-unlabeled-div-43}
+La **moyenne des variances individuelles**, ou en anglais *expected value of process variance*, et donc souvent notée **EPV**, correspond à:
+
+$$\Sigma^2 = E[\sigma^2(\Theta)]$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#def-unlabeled-div-44}
+La **variance des moyennes individuelles**, ou en anglais *variance of the hypothetical mean*, et donc souvent notée **VPH**, correspond à:
+
+$$M^2 = Var[\mu(\Theta)]$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-45}
+La **variance *a priori*** , notée $\sigma^2$, se décompose donc comme:
+
+$$\begin{eqnarray*}
+\sigma^2 = Var[S_{i,t}] &=& E[Var(S_{i,t}|\Theta)] + Var[E(S_{i,t}|\Theta)]\\
+&=& E[\sigma^2(\Theta)] + Var[\mu(\Theta)]\\
+&=& \Sigma^2 + M^2
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+#### Covariances {#sec-covariances}
+
+En ayant définis quelques termes, il est possible de calculer la covariance entre plusieurs termes, ou variables aléatoires du modèles de crédibilité de Bühlmann.
+
+------------------------------------------------------------------------
+
+::: {#prp-covBuhlmann}
+La covariance entre les montants annuels $S_{i,t}$ et $S_{i,s}$ s’exprime comme:
+
+$$\begin{align*}
+Cov(S_{i,t},S_{i,s})
+&=& \begin{cases}
+     & \Sigma^2 + M^2, \ \ \ \text{ si } s = t \\
+     & M^2, \ \ \ \ \ \ \ \ \ \ \ \  \text{ si } s \ne t
+\end{cases}
+\end{align*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#cor-unlabeled-div-46}
+La covariance entre les montants annuels $S_{i,t}$ et $S_{i,T+1}$, (pour $T+1 \ne t$), s’exprime comme:
+
+$$Cov(S_{i,t}, S_{i,T+1} ) = M^2$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-covsbar}
+La covariance entre la moyenne des montants annuels $S_{i,t}$ pour $t=1, \ldots, T$, notée $\overline{S}_{i}$, et $S_{i,T+1}$ s’exprime comme:
+
+$$Cov(\overline{S}_{i}, S_{i,T+1} ) = M^2$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-varsbar}
+La variance de la moyenne des montants annuels $S_{i,t}$ pour $t=1, \ldots, T$, notée $\overline{S}_{i}$ s’exprime comme:
+
+$$Var(\overline{S}_{i}) = \frac{1}{T} \Sigma^2 + M^2$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+#### Coefficient de crédibilité {#sec-coefficient-de-credibilite}
+
+::: {#prp-ZBuhl}
+Le coefficient de crédibilité $\mathsf{Z}$ peut donc s’exprimer comme:
+
+$$\mathsf{Z} = \frac{T}{K + T}, \ \ \ \text{ avec } \ K = \frac{\Sigma^2}{M^2}.$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Exemples {#sec-exemples}
+
+La crédibilité de Bühlmann s’applique assez facilement avec des modèles paramétriques.
+
+------------------------------------------------------------------------
+
+::: {#exm-ex1Buhl}
+On suppose que le coût total des réclamations annuelles d’un assuré $i$ suit une loi normale de moyenne $\theta$ et de variance $100,000$. Formellement, nous avons ainsi
+
+$$S_{i,t} |\Theta = \theta \sim Normal(\theta, \sigma^2 = 100,000).$$\
+Les actuaires pensent qu’il existe 3 types d’assurés dans le portefeuille
+
+$$\begin{eqnarray*}
+\Pr(\Theta = \theta) =
+    \begin{cases}
+        0.2, \ \text{pour } \theta=100\\
+        0.3, \ \text{pour } \theta=500\\
+        0.5, \ \text{pour } \theta=1000\\
+    \end{cases},
+\end{eqnarray*}$$
+
+a.  Calculez la valeur du coefficient $\mathsf{Z}$ pour ce modèle;
+b.  Calculez la prime qu’on offrirait à un nouvel assuré sans expérience;
+c.  Si l’expérience observée au cours des trois dernières années était $s_1 = 230; s_2 = 120; s_3 = 400$, trouvez la prime de crédibilité de Bühlmann pour l’année 4.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exm-ex2Buhl}
+On reprend le même exemple, mais on suppose maintenant que les coûts ne suivent pas une normale, mais plutôt une exponentielle de moyenne $\Theta$. On garde la même distribution des types d’assurés dans le portefeuille. Répondez de nouveau aux questions suivantes:
+
+a.  Calculez la valeur du coefficient $\mathsf{Z}$ pour ce modèle;
+b.  Calculez la prime qu’on offrirait à un nouvel assuré sans expérience;
+c.  Si l’expérience observée au cours des trois dernières années était $s_1 = 230; s_2 = 120; s_3 = 400$, trouvez la prime de crédibilité de Bühlmann pour l’année 4.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+On peut comparer la précision de la prime de crédibilité de Bühlmann, et la comparant avec la prime de crédibilité bayésienne.
+
+``` r
+set.seed(123)
+
+## paramètres
+p <- c(0.2,0.3,0.5)
+theta <- c(100,500,1000)
+sigma2 <- 100000
+std <- sqrt(sigma2)
+nsimul <- 10000
+
+all.result <- data.frame()
+for(i in 1:nsimul){
+  rand <- runif(1, 0, 1)
+  type <- ifelse(rand < p[1], theta[1], ifelse(rand < p[1]+p[2], theta[2], theta[3]))
+  normal <- c(rnorm(1, type, std), rnorm(1, type, std),rnorm(1, type, std))
+  expo   <- c(rexp(1, 1/type), rexp(1, 1/type),rexp(1, 1/type))
+  ### normal ###
+  p1 <- dnorm(normal[1], theta[1], std)*dnorm(normal[2], theta[1], std)*dnorm(normal[3], theta[1], std)
+  p2 <- dnorm(normal[1], theta[2], std)*dnorm(normal[2], theta[2], std)*dnorm(normal[3], theta[2], std)
+  p3 <- dnorm(normal[1], theta[3], std)*dnorm(normal[2], theta[3], std)*dnorm(normal[3], theta[3], std)
+  prob1 <- p1*p[1]/(p1*p[1]+p2*p[2]+p3*p[3])
+  prob2 <- p2*p[2]/(p1*p[1]+p2*p[2]+p3*p[3])
+  prob3 <- p3*p[3]/(p1*p[1]+p2*p[2]+p3*p[3])
+  priori.norm <- p[1]*theta[1]+p[2]*theta[2]+p[3]*theta[3]
+  pred.norm <- prob1*theta[1]+prob2*theta[2]+prob3*theta[3]
+  Z.norm <- 3/(3 + sigma2/128100)
+  X.bar <- (normal[1]+normal[2]+normal[3])/3
+  buhl.norm <- Z.norm * X.bar + (1-Z.norm)*priori.norm
+  ##
+  result1 <- cbind(i, type, calcul="Bayes", value = pred.norm)
+  result2 <- cbind(i, type, calcul="Bühlmann", value = buhl.norm)
+  all.result <- rbind(all.result, result1, result2)
+}
+
+all.result$type <- factor(all.result$type, levels=c('100', '500', '1000'))
+ggplot(all.result, aes(x=calcul, y=as.numeric(value), fill=calcul))+
+  geom_boxplot(show.legend = FALSE)+ 
+  labs(y = "Prediction", x = ".") +
+  facet_wrap(~type) +
+  theme_bw()
+```
+
+![](figures/unnamed-chunk-122-1.png){width="672"}
+
+------------------------------------------------------------------------
+
+Quelques remarques sur la simulation:
+
+i.  L’approximation par Bühlmann est beaucoup plus simple et rapide que le long calcul bayésien
+
+ii. Le modèle de Bühlmann semble produire des résultats satisfaisants, comparativement au calcul exact par le théorème de Bayes;
+
+iii. Même l’approche bayésienne peut parfois se tromper: on voir en effet que dans certaines situations, la prime prédictive était loin de la vraie valeur de $\Theta$;
+
+iv. Contrairement à l’approche bayésienne, il n’y aucunes limites inférieure ou supérieure à la valeur de la prime de crédibilité de Bühlmann. Alors que la prime bayésienne est limitée à être entre $100$ et $1000$ (le plus petit et le plus grand $\theta$), la prime de crédibilité de Bühlmann peut proposer des primes inférieures à $100$ ou supérieure à 1000. La prime ne propose en effet aucune limite puisque sa forme est:
+
+$$p_{i,T+1} = \mathsf{Z} \overline{S} + (1-\mathsf{Z}) E[\mu(\Theta)]$$
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-47}
+Faites une comparaison, en R, entre le modèle de crédibilité de Bühlmann et la crédibilité bayésienne, pour le dernier exemple qui utilisait une loi exponentielle pour les coûts.
+:::
+
+------------------------------------------------------------------------
+
+### Analyse du coefficient de crédibilité {#sec-analyse-du-coefficient-de-credibilite}
+
+Nous avons déterminé que le coefficient $\mathsf{Z}$ du modèle de la crédibilité de Bühlmann était égal à :
+
+$$\begin{eqnarray*}
+\mathsf{Z} &=& \frac{T}{K + T}, \text{ où } K = \frac{\Sigma^2}{M^2} =  \frac{E[\sigma^2(\Theta)]}{Var[\mu(\Theta)]}
+\end{eqnarray*}$$
+
+On peut voir que trois éléments influencent la valeur de $\mathsf{Z}$, soit $T$, $\Sigma^2$ et $M^2$. Il est intéressant de comprendre de quelle manière chacun des ces éléments font augmenter ou diminuer le poids qu’on accorde à l’expérience individuelle dans le calcul d’une prochaine réalisation de la variable aléatoire.
+
+------------------------------------------------------------------------
+
+#### Le nombre d’observations passées, $T$ {#sec-le-nombre-dobservations-passees-t}
+
+- Lorsque $T=0$, cela signifie que nous n’avons pas d’observations passées pour ajuster notre connaissance *a priori* de l’hétérogénéité $\Theta$. Ainsi, il est logique que $\mathsf{Z}$ soit égal à 0 dans ce cas.
+
+- À l’inverse, on peut voir que lorsque $T$ augmente, nous avons de plus en plus d’observations nous permettant de mieux connaitre le profil de risque, et estimer la valeur du paramètre d’hétérogénéité $\Theta$. Ainsi, lorsque $T \rightarrow \infty$, nous avons aussi $\mathsf{Z} \rightarrow 1$.
+
+Puisque nous avons la forme de prime suivante:
+
+$$p_{i,T+1} = \mathsf{Z} \overline{S} + (1-\mathsf{Z}) E[\mu(\Theta)],$$
+
+une convergence de $\mathsf{Z} \rightarrow 1$ implique que $p_{i,T+1} \rightarrow \overline{S}$ signifiant que la prime future sera simplement égale à l’expérience moyenne individuelle.
+
+------------------------------------------------------------------------
+
+#### Les paramètres $\Sigma^2$ et $M^2$ {#sec-les-parametres-sigma2-et-m2}
+
+Il convient d’analyser conjointement les deux paramètres $\Sigma^2$ et $M^2$ pour comprendre de quelle manière ils ont une influence sur le facteur de crédibilité $\mathsf{Z}$.
+
+Puisque nous avons $\mathsf{Z} = \frac{T}{K + T}$, nous savons:
+
+i.  qu’une grande valeur de $K$ diminue le poids accordé à l’expérience individuelle,
+ii. qu’une petite valeur de $K$ augmente le poids accordé à l’expérience individuelle.
+
+------------------------------------------------------------------------
+
+Alors, avec $K= \frac{\Sigma^2}{M^2}$, on sait donc que:
+
+i.  une grande valeur de $\Sigma^2$ diminuera le poids accordé à l’expérience individuelle (ou inversement, augmentera),
+ii. une grande valeur de $M^2$ augmentera le poids accordé à l’expérience individuelle (ou inversement, diminuera).
+
+Mais il n’est pas si intuitif de comprendre pourquoi nous avons ce résultat, ni ce que cela signifie.
+
+------------------------------------------------------------------------
+
+- Le paramètre $\Sigma^2$ représente la **moyenne des variances**, *sachant le profil de risque*. Si la valeur de $\Sigma^2$ est petite, cela signifie que l’expérience de sinistre d’un profil de risque précis, ne varie pas beaucoup. Il est plus simple d’identifier un profil de risque si les réalisations de ce profil de risque sont similaires, et la crédibilité accordée èa l’expérience passée sera élevée.
+
+- Le paramètre $M^2$ représente la **variance de l’espérance**, *sachant le profil de risque*. Si la valeur de $M^2$ est très élevée, cela signifie que les profils de risque du portefeuille sont différents les uns des autres. Il est donc plus facile d’associer un historique de sinistres a un profil précis, et la crédibilité accordée èa l’expérience passée sera élevée.
+
+------------------------------------------------------------------------
+
+Pour mieux illustrer l’impact de $\Sigma^2$ et $M^2$ sur le facteur de crédibilité et l’importance qu’on accorde à l’expérience individuelle pour prévoir une prochaine réalisation aléatoire, supposons des joueurs de dards qui lancent vers une cible. Chacun des joueurs vise une cible en particulier, et on essaie de prévoir l’endroit d’un prochain lancer et se basant, ou non, sur les lancers précédents de cette personne.
+
+------------------------------------------------------------------------
+
+Supposons ainsi 3 joueurs, et débutons nos simulations avec
+
+i.  une petite valeur de $\Sigma^2$ et
+
+ii. une grande valeur de $M^2$.
+
+Dans un tel cas, tel que nous venons de le voir, le coefficient $\mathsf{Z}$ serait très élevé, signifiant qu’on se baserait beaucoup sur l’expérience individuelle pour prévoir l’endroit d’un prochain lancer. Le graphique plus bas illustre une telle situation.
+
+------------------------------------------------------------------------
+
+![](figures/unnamed-chunk-124-1.png){width="672"}
+
+La cible de chacun des lanceurs est identiée par les trois carrés rouge, bleu et vert.
+
+On voit qu’il est assez simple d’associer chaque lancer à une cible et donc à un lanceur. Ainsi, en se basant sur les lancers précédents d’une personne, il serait relativement simple de prévoir où son prochain lancer sera. Le facteur de crédibilité est élevé dans une telle situation.
+
+------------------------------------------------------------------------
+
+Maintenant, modifions les paramètres de la simulation et augmentons $\Sigma^2$ représentant la moyenne des variances, *sachant le profil de risque*.
+
+![](figures/unnamed-chunk-126-1.png){width="672"}
+
+En analysant le graphique, on peut voir qu’il devient beaucoup plus difficile d’associer un lancer particulier à l’une des trois cibles. Ainsi, si on veut prévoir le prochain lancer d’une personne, se baser sur ses lancers précédents nous donne moins d’information que dans le premier graphique. En d’autres mots, on accordera moins de crédibilité aux résultats passés pour prévoir l’endroit du prochain lancer.
+
+------------------------------------------------------------------------
+
+Comme dernière illustration, revenons avec la valeur de $\Sigma^2$ initiale, mais diminuons maintenant $M^2$, la variance de l’espérance, *sachant la profil de risque*.
+
+![](figures/unnamed-chunk-128-1.png){width="672"}
+
+Dans ce cas-ci, même si $\Sigma^2$ est revenu à son niveau initial, on voit malgré tout qu’il devient difficile d’associer chaque lancer à une cible, simplement parce que les cibles sont proches, donc similaires. Dans un tel cas, comparativement à la première simulation, nous accorderons moins d’importance à l’expérience individuelle pour le prévision d’un prochain lancer.
+
+------------------------------------------------------------------------
+
+## Distributions paramétriques {#sec-distributions-parametriques}
+
+Au lieu de supposer un petit nombre de profils de risque, on peut prendre une distribution continue pour l’hétérogénéité $\Theta$, et ainsi revisiter les modèles paramétriques vus dans le chapitre de la crédibilité bayésienne.
+
+------------------------------------------------------------------------
+
+### Distributions conjuguées {#sec-distributions-conjuguees}
+
+Commençons par analyser les modèles impliquant des distributions conjuguées.
+
+------------------------------------------------------------------------
+
+::: {#prp-pgBuhl}
+Le coefficient de crédibilité $\mathsf{Z}$ du modèle $S_{i,t}|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim gamma(\alpha, \tau)$ est égal à:
+
+$$\mathsf{Z} = \frac{T}{T  + \tau}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-pgBuhl2}
+Le prime de crédibilité de Bühlmann est égale à la prime de crédibilié bayésienne pour le modèle $S_{i,t}|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim Gamma(\alpha, \tau)$, et s’exprime ainsi comme:
+
+$$p_{i, T+1} = \frac{\alpha + s_{\bullet}}{\tau + T}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+Le résultat précédent est quand même exceptionnel car l’approximation linéaire de Bühlmann génère exactement la même prime de crédibilité que l’approche bayésienne. En d’autres mots, on peut passer par le développement mathématique de Bühlmann au lieu de calculer toutes les distributions et primes du modèle bayésien.
+
+------------------------------------------------------------------------
+
+::: {#exm-egBuhl}
+Supposons maintenant le modèle exponentiel-gamma, avec:
+
+$${f_{S_t}(s_t|\Theta=\theta) = \theta e^{-s_t \theta}},  \text{ pour } s_t > 0, \ \ \$$
+
+$${f(\theta) = \frac{\tau^{\alpha}}{\Gamma(\alpha)} \theta^{\alpha - 1} e^{-\tau \theta}}, \text{ pour } \theta > 0, \text{ et } \alpha > 1, \tau > 0.$$
+
+Calculez la prime de crédibilité de Bühlmann et comparez avec la prime bayésienne vu précédemment.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-48}
+Supposons maintenant le modèle Bernoulli-beta, avec:
+
+$${\Pr[S_t=s_t|\Theta=\theta] = \theta^{s_t} (1-\theta)^{1-s_t}},  \text{ pour } s_t \in \{0,1\}, \ \ \$$
+
+$${f(\theta) = \frac{\Gamma(\alpha+ \beta)}{\Gamma(\alpha)\Gamma(\beta)} \theta^{\alpha - 1} (1-\theta)^{\beta - 1}}, \text{ pour } \theta \in (0,1), \text{ et } \alpha > 0, \beta > 0.$$
+
+Pour ce modèle, montrez que la prime de crédibilité de Bühlmann est équivalent à la prime bayésienne.
+:::
+
+**(Exemple à faire à la maison)**
+
+------------------------------------------------------------------------
+
+Nous verrons dans le prochain chapitre certaines conditions nous assurant d’avoir une approximation exacte de la prime bayésienne par la crédibilité linéaire de Bühlmann.
+
+------------------------------------------------------------------------
+
+### Distributions non-conjuguées {#sec-distributions-non-conjuguees-1}
+
+Pour le cas des modèles qui impliquent des distributions qui ne sont pas conjuguées, la prime de crédibilité linéaire de Bühlmann ne génère pas la même valeur que la prime bayésienne.
+
+::: {#exm-plgBuhl}
+Supposons le modèle Poisson-lognormal que nous avons déjà vu au chapitre de la crédibilité bayésienne. Nous avions vu qu’il n’était pas possible (pour le moment) de trouver une équation simple pour exprimer la prime bayésienne.
+
+Calculons la prime de crédibilité de Bühlmann pour le modèle $S_t|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim Lognormal(a, b^2)$ avec
+
+$$f_{\Theta}(\theta) = \frac{1}{\theta \sigma \sqrt{2 \pi} } \exp(-\frac{1}{2}\left(\frac{\log(\theta) - a}{b}\right)^2), \text{ pour } \Theta > 0, a \in \mathbf{R} \text{ et } b^2 >0.$$
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Même si le résultat n’est pas aussi élégant que pour les autres modèles, et même si nous savons que la prime de crédibilité de Bühlmann n’est pas égale à la prime bayésienne pour les distributions non-conjuguées, nous sommes *au moins* capables de générer un certain résultat et ainsi avoir une prime prédictive basée sur l’expérience passée.
+
+------------------------------------------------------------------------
+
+## Estimateur des paramètres de structures {#sec-estimateur-des-parametres-de-structures}
+
+L’un des défauts de l’approche bayésienne était lors de l’estimation de paramètres. Lorsque les paramètres des modèles sont donnés, que ce soit pour un nombre fini de profils de risque, ou pour une hétérogénéité continue (pour les distributions conjuguées), le calcul de la prime bayésienne peut être fait. En pratique, évidemment, ces paramètres doivent être trouvés.
+
+------------------------------------------------------------------------
+
+Ainsi, un autre avantage de la crédibilité de Bühlmann est qu’il est possible d’utiliser l’approche sans supposer une forme précise des distributions de $S_t$ ou $\Theta$ afin de déterminer la prime future. En effet, nous avons simplement d’avoir $\Sigma^2$ et $M^2$ pour calculer le coefficient $\mathsf{Z}$.
+
+On doit trouver des estimateurs de $M^2$, $\Sigma^2$ et $\mu = E[\mu(\Theta)]$ en ayant des données brutes.
+
+------------------------------------------------------------------------
+
+### Base de données équilibrée {#sec-base-de-donnees-equilibree}
+
+Pour les modèles de crédibilité qu’on utilise pour faire une tarification basée sur l’expérience passée, une manière simple d’illustrer la forme de données que nous avons serait le tableau suivant. Chaque ligne correspond à un assuré, et nous pouvons l’expérience de cet assuré $i$ pendant chacun des ses contrats $t, t=1, \ldots,T$, qu’on note $s_{i,t}$. Nous observons $m$ assurés pour $T$ contrats.
+
+| Assuré | Contrat 1 | Contrat 2 | … | Contrat T |
+|:--:|:--:|:--:|:--:|:--:|
+| 1 | $s_{1,1}$ | $s_{1,2}$ | … | $s_{1,T}$ |
+| 2 | $s_{2,1}$ | $s_{2,2}$ | … | $s_{2,T}$ |
+| … | … | … | … | … |
+| $m$ | $s_{m,1}$ | $s_{m,2}$ | … | $s_{m,T}$ |
+
+------------------------------------------------------------------------
+
+Une **base de données équilibrée** correspond à la situation où tous les assurés $i=1,\ldots,m$ sont observés pendant le même nombre de contrats. Dans la table ci-dessus, puisque nous observons les $m$ assurés pendant $T$ contrats, la base de données est équilibrée. En pratique, ce n’est évidemment pas le cas: certains assurés ne restent qu’un an chez un assureur, alors qu’un autre assuré peut être chez ce même assureur depuis plus de 30 ans.
+
+Commençons par développer l’approche d’estimation non-paramétrique pour des données équilibrées, et nous proposerons des corrections pour les données non-équilibrées dans le modèle de crédibilité de Bühlmann-Straub, dans un prochain chapitre.
+
+------------------------------------------------------------------------
+
+La table ci-dessus aide à mieux comprendre la forme longitudinale des données, où nous voyons l’expérience d’un même assuré sur une même ligne. En réalité, avec de vraies bases de données d’assurance, il n’est pas nécessaire d’avoir une telle forme.
+
+On peut prendre exemple sur la base de données *db.fictif* pour s’en convaincre.
+
+``` r
+table <- db.fictif[1:7, c("policy_no", "veh.num", "renewal_date", "nb.sin", "Tot.Cost")]
+knitr::kable(table)
+```
+
+| policy_no | veh.num | renewal_date | nb.sin | Tot.Cost |
+|----------:|--------:|:-------------|-------:|---------:|
+|   6000088 |       1 | 2015-11-10   |      0 |     0.00 |
+|   6000088 |       1 | 2016-11-10   |      1 |   185.81 |
+|   6000274 |       1 | 2011-02-03   |      0 |     0.00 |
+|   6000274 |       1 | 2012-02-03   |      0 |     0.00 |
+|   6000274 |       1 | 2013-02-03   |      0 |     0.00 |
+|   6000274 |       1 | 2014-02-03   |      0 |     0.00 |
+|   6000274 |       1 | 2015-02-03   |      0 |     0.00 |
+
+On voit ainsi que le véhicule #1 de la police 6000088 est observé pendant deux contrats, en 2015 et 2016. Le véhicule #1 de la police 60000274, quant à elle, est observée 5 fois. Les colonnes indiquant le nombre de sinistre réclamé, e même que la charge totale, sont aussi indiquées. C’est surtout de cette manière que les bases de données d’assurance sont maintenant structurée. En utilisant la fonction *group()* du package *dplyr*, il est assez simple de faire des opérations sur tous les contrats d’un seul véhicule.
+
+------------------------------------------------------------------------
+
+### Estimateurs {#sec-estimateurs}
+
+Pour une base de données équilibrées, on peut aussi calculer certains estimateurs pour chaque assuré $i$, mais aussi pour le portefeuille en entier:
+
++---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
+| Assuré              | Contrat 1           | Contrat 2           | …  | Contrat T           | Moyenne             | Variance            |
++:===================:+:===================:+:===================:+:==:+:===================:+:===================:+:===================:+
+| 1                   | $s_{1,1}$ | $s_{1,2}$ | …  | $s_{1,T}$ | $\hat{\mu}_{1}$ | $Var\left[\hat{\mu}_{1}\right]$ |
++---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
+| 2                   | $s_{2,1}$ | $s_{2,2}$ | …  | $s_{2,T}$ | $\hat{\mu}_{2}$ | $Var\left[\hat{\mu}_{2}\right]$ |
++---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
+| …                   | …                   | …                   | …  | …                   | …                   | …                   |
++---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
+| $m$ | $s_{m,1}$ | $s_{m,2}$ | …  | $s_{m,T}$ | $\hat{\mu}_{m}$ | $Var\left[\hat{\mu}_{m}\right]$ |
++---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
+| TOTAL               | …                   | …                   | …  | …                   | $\hat{\mu}$ | $Var\left[\hat{\mu}\right]$ |
++---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
+
+------------------------------------------------------------------------
+
+#### Moyennes {#sec-moyennes}
+
+::: {#prp-unlabeled-div-49}
+L’estimateur de $\mu_i = E[S_{i,t}]$, la moyenne de l’expérience individuelle de l’assuré $i$, s’exprime comme:
+
+$$\begin{eqnarray*}
+\hat{\mu}_i &=& \overline{S}_i = \frac{1}{T} \sum_{t=1}^T S_{i,t}
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-50}
+L’estimateur de $\mu = E[S_{i,t}]$, la prime collective, s’exprime comme:
+
+$$\begin{eqnarray*}
+\hat{\mu} &=& \frac{1}{m} \sum_{i=1}^m \overline{S}_i =  \frac{1}{m T} \sum_{i=1}^m \sum_{t=1}^T S_{i,t}
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-biaismu}
+Les estimateurs $\hat{\mu}_i$ et $\hat{\mu}$ sont des estimateurs sans biais de $\mu$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+#### Moyenne des variances individuelles (EPV) {#sec-moyenne-des-variances-individuelles-epv}
+
+On cherche un estimateur de $\Sigma^2$, la moyenne des variances individuelles. Dans des cours d’introduction en statistique, on a vu que $S^2$ est un estimateur de la variance qui est sans biais. Ainsi, l’estimateur suivant est sans biais:
+
+$$\begin{eqnarray*}
+\widehat{\sigma_i^2(\Theta)} &=& \sum_{t=1}^{T} \frac{(S_{i,t} - \overline{S}_i)^2}{T-1} = \widehat{\sigma^2(\Theta)}
+\end{eqnarray*}$$
+
+avec $E\left[\widehat{\sigma^2(\Theta)}\right] = \sigma^2(\Theta)$. Il semble donc raisonable de prendre la moyenne de cet estimateur pour obtenir:
+
+$$\begin{eqnarray*}
+\widehat{\Sigma^2} &=& \frac{1}{m} \sum_{i=1}^m \widehat{\sigma^2(\Theta)}
+= \frac{1}{m (T-1)} \sum_{i=1}^{m} \sum_{t=1}^{T} (S_{i,t} - \overline{S}_i)^2
+\end{eqnarray*}$$
+
+------------------------------------------------------------------------
+
+::: {#prp-biaissigma2}
+L’estimateur $\widehat{\Sigma^2}$ est un estimateur sans biais de $\Sigma^2 = E\left[\sigma^2(\Theta) \right]$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+#### Variance des moyennes individuelles (VHM) {#sec-variance-des-moyennes-individuelles-vhm}
+
+Le paramètre $M^2$ correspond à la variance des moyennes individuelles. Ainsi, un estimateur intuitif de $M^2$ pourrait simplement être de prendre la variance des $\overline{S}_i$:
+
+$$\begin{eqnarray*}
+\widehat{M^2_*} = \sum_{i=1}^{m} \frac{(\overline{S}_i - \overline{S})^2}{m - 1} = \sum_{i=1}^{m} \frac{(\delta_i - \Delta)^2}{m - 1}
+\end{eqnarray*}$$
+
+Pour vérifier si $\widehat{M^2_*}$ est sans biais, nous devons obtenir certains résultats préliminaires.
+
+------------------------------------------------------------------------
+
+::: {#prp-varsbarr}
+La variance de la moyenne des coûts individuels est égale à:
+
+$$\begin{eqnarray*}
+Var\left(\overline{S}_i \right) &=& \frac{1}{T} E\left[\sigma^2(\theta) \right] + Var\left[\mu(\theta) \right]
+\end{eqnarray*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-varsbarr2}
+La variance de la moyenne de tous les coûts individuels est égale à:
+
+$$\begin{eqnarray*}
+Var\left(\overline{S} \right)
+&=& \frac{1}{m T} E\left[\sigma^2(\theta) \right] + \frac{1}{m} Var\left[\mu(\theta) \right] \\
+\end{eqnarray*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-biaisM2}
+L’estimateur $\widehat{M^2_*}$ est un estimateur **biaisé** de $M^2 = Var\left[\mu(\Theta) \right]$.
+:::
+
+**(Développement à faire en classe)**
+
+::: graybox
+$$\begin{eqnarray*}
+E[\widehat{M^2_*}] &=& E\left[\sum_{i=1}^{m} \frac{(\overline{S}_i - \overline{S})^2}{m - 1} \right] \\
+\end{eqnarray*}$$
+
+Une notation utilisant $\delta_i$ et $\Delta$ est introduite afin simplifier les calculs et éviter la confusion entre les symboles $\overline{S}_i$ et $\overline{S}$:
+
+$$\begin{align*}
+\delta_i \equiv \overline{S}_i  \ \ \text{ et } \ \ \Delta \equiv \overline{S}
+\end{align*}$$
+
+Nous avons donc:
+
+$$\begin{eqnarray*}
+E[\widehat{M^2_*}] &=& E\left[\sum_{i=1}^{m} \frac{(\overline{S}_i - \overline{S})^2}{m - 1} \right]
+= E\left[\sum_{i=1}^{m} \frac{(\delta_i - \Delta)^2}{m - 1} \right] \\
+&=& \frac{1}{m-1}
+\sum_{i=1}^{m} E\left[\delta_i^2 - 2\delta_i \Delta + \Delta^2 \right] \\
+&=& \frac{1}{m-1}E\left[\sum_{i=1}^{m} \delta_i^2 - 2\Delta \underbrace{\sum_{i=1}^{m} \delta_i}_{= m \Delta} + \sum_{i=1}^{m} \Delta^2) \right] \\
+&=& \frac{1}{m-1}E\left[\left(\sum_{i=1}^{m} \delta_i^2 \right) - 2 m \Delta^2 + m \Delta^2) \right] \\
+&=& \frac{1}{m-1}E\left[\left(\sum_{i=1}^{m} \delta_i^2 \right) - m \Delta^2 \right] \\
+&=& \frac{1}{m-1}E\left[\left(\sum_{i=1}^{m} \delta_i^2 \right) - m \Delta^2 + \underbrace{ m \mu^2 - m \mu^2}_{=0} \right] \\
+&=& \frac{1}{m-1}E\left[\left(\sum_{i=1}^{m} \left(\delta_i^2 - \mu^2 \right) \right)
+- m \left(\Delta^2 - \mu^2 \right)\right]
+\end{eqnarray*}$$
+
+puisque nous avons l’égalité $\mu = E[\delta_i]$ mais aussi l’égalité $\mu = E[\Delta]$, nous obtenons:
+
+$$\begin{eqnarray*}
+E[\widehat{M^2_*}]
+&=& \frac{1}{m-1}E\left[\sum_{i=1}^{m} \left(\delta_i^2 - E[\delta_i]^2 \right) \right]
+- \frac{m}{m-1} E\left[ \left(\Delta^2 - E[\Delta]^2 \right)\right] \\
+&=& \frac{1}{m-1} \sum_{i=1}^{m}\left( E\left[\delta_i^2\right] - E[\delta_i]^2 \right)
+- \frac{m}{m-1} \left(E[\Delta^2] - E[\Delta]^2 \right) \\
+&=& \frac{1}{m-1}\sum_{i=1}^{m} Var\left(\delta_i \right) - \frac{m}{m-1} Var\left(\Delta \right) \\
+&=& \frac{1}{m-1}\sum_{i=1}^{m} Var\left(\delta_i \right) - \frac{m}{m-1} Var\left(\Delta \right) \\
+&=& \frac{1}{m-1}\sum_{i=1}^{m} \left(\frac{1}{T} E\left[\sigma^2(\theta) \right] + Var\left[\mu(\theta) \right]\right)
+- \frac{m}{m-1} \left(\frac{1}{m T} E\left[\sigma^2(\theta) \right] + \frac{1}{m} Var\left[\mu(\theta) \right] \right) \\
+&=& \frac{m}{T(m-1)} E\left[\sigma^2(\theta)\right] + \frac{m}{m-1} Var\left[\mu(\theta) \right]
+- \frac{1}{T(m-1)} E\left[\sigma^2(\theta) \right] + \frac{1}{m-1} Var\left[\mu(\theta) \right]  \\
+&=& \frac{1}{T} E\left[\sigma^2(\theta)\right] + Var\left[\mu(\theta) \right] \ne Var\left[\mu(\theta) \right]
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+Puisque $E[\widehat{M^2_*}] \ne M^2$, l’estimateur $\widehat{M^2_*}$ est biaisé, ce qui n’est pas une caractéristique intéressante pour un estimateur.
+
+------------------------------------------------------------------------
+
+::: {#prp-nobiaisM2}
+Un estimateur sans biais de $M^2$ est:
+
+$$\begin{eqnarray*}
+\widehat{M^2} &=& \widehat{M^2_*} - \frac{1}{T} \widehat{\Sigma^2}
+= \sum_{i=1}^{m} \frac{(\overline{S}_i - \overline{S})^2}{m - 1} - \frac{1}{T} \widehat{\Sigma^2}
+\end{eqnarray*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+Étant donné la soustraction dans le calcul de $\widehat{M^2}$, il peut arriver que cet estimateur soit négatif, même s’il doit normalement estimer une variance. Dans une telle situation, on posera l’estimateur $\widehat{M^2} = 0$. Ainsi, cette correction introduirait un biais dans le calcul de l’estimation $M^2$.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-51}
+Un estimateur non-paramétrique du facteur de crédibilité est
+
+$$\mathsf{Z} = \frac{T}{T + \frac{\widehat{\Sigma^2}}{\widehat{M^2}}}$$
+:::
+
+------------------------------------------------------------------------
+
+### Exemples numériques {#sec-exemples-numeriques}
+
+::: {#exm-exnonpar}
+Le jeu de données suivant pour 3 polices observées sur 5 années indique le nombre de réclamations annuelles pour chaque assuré.
+
+| Assuré | Contrat 1 | Contrat 2 | Contrat 3 | Contrat 4 | Contrat 5 |
+|:------:|:---------:|:---------:|:---------:|:---------:|:---------:|
+|   1    |     1     |     3     |     2     |     5     |     4     |
+|   2    |     2     |     0     |     1     |     2     |     0     |
+|   3    |     3     |     2     |     2     |     1     |     2     |
+
+Trouvez la prime de tous les assurés pour l’année 6, soit $P_{i,6}$ pour $i = 1,2,3$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Applications en R {#sec-applications-en-r}
+
+On peut utiliser un échantillon de la base de données *db.fictif* pour voir les valeurs obtenues en pratique. Nous prenons ainsi les véhicules qui sont observés pendant $T=5$ contrats.
+
+Alors que les modèles bayésiens paramétriques que nous avions vus nous limitaient à utiliser des distributions conjuguées, l’approche de Bühlmann a l’avantage d’être non-paramétrique. Ainsi, non seulement nous ne sommes plus limités dans les distributions, mais nous pouvons même directement modéliser la charge totale (qui est habituellement modélisée par la distribution Tweedie, beaucoup plus complexe).
+
+``` r
+T <- 5 
+db.equi5 <- db.fictif %>%
+  group_by(policy_no, veh.num) %>%
+  mutate(nb.contrat = n()) %>%
+  filter(nb.contrat == T)
+
+mu <- sum(db.equi5$Tot.Cost)/nrow(db.equi5)
+m <- nrow(db.equi5)/T
+
+db.equi5 <- db.equi5 %>%
+  group_by(policy_no, veh.num) %>%
+  mutate(mu = mu, 
+         mu.i = sum(Tot.Cost)/nb.contrat, 
+         sigma.1 = (Tot.Cost - mu.i)^2,
+         M.1 = (mu.i - mu)^2) %>%
+  ungroup()
+
+Sigma2 <- sum(db.equi5$sigma.1)/(m*(T-1))
+M2 <- (sum(db.equi5$M.1)/T)/(m-1) - Sigma2/5
+Z <- T/(T + Sigma2/M2)
+cbind(Sigma2, M2, Z)
+```
+
+``` text
+        Sigma2       M2          Z
+[1,] 120440813 415475.2 0.01695565
+```
+
+------------------------------------------------------------------------
+
+La modélisation de la charge totale génère un coefficient de crédibilité $\mathsf{Z}$ faible, puisque la sévérité des réclamations a un impact important, et que nous avons vu qu’elle semblait peu utile dans la prédiction des coûts futurs.
+
+------------------------------------------------------------------------
+
+Comme nous l’avions fait dans le chapitre sur l’application de la théorie bayésienne, on peut calculer la prime future en fonction de l’historique de réclamations. Comme nous avions pris les assurés avec 5 ans d’historique, on peut prendre les assurés avec 6 ans d’historique, et voir comment se comporte la prime.
+
+``` r
+T <- 6 
+db.equi6 <- db.fictif %>%
+  group_by(policy_no, veh.num) %>%
+  mutate(nb.contrat = n()) %>%
+  filter(nb.contrat == T)
+```
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-52}
+Comparez la sinistralité de la 6e année des assurés avec la prime générée par le modèle de crédibilité bayésien.
+:::
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-53}
+En reprenant le code plus haut, calculez la prime de crédibilité de Bühlmann pour la fréquence.
+:::
+
+------------------------------------------------------------------------
+
+## Exercices {#sec-exercices-4}
+
+1- En utilisant le modèle de Bühlmann, déterminez le coefficient de crédibilité pour les modèles suivants:
+
+a.  $S_t |\Theta = \theta \sim Poisson(\theta), \ \Theta \sim gamma(\alpha,\beta)$
+b.  $S_t |\Theta = \theta \sim Uniforme[0,\theta], \ \Theta \sim gamma(\alpha,\beta)$
+c.  $S_t |\Theta = \theta \sim Normale[5\theta, \sigma^2], \ \Theta \sim uniforme[a,b]$
+d.  $S_t |\Theta = \theta \sim Exponentielle(\theta), \ \Theta \sim beta[a,b]$
+e.  $S_t |\Theta = \theta \sim Gamma[\theta,\beta], \ \Theta \sim uniforme[a,b]$
+
+------------------------------------------------------------------------
+
+2- Danaïl et ses amis actuaires possèdent 2 portefeuilles d’assurance. Ils voudraient calculer la crédibilité de l’expérience de chaque police en utilisant le modèle de Bühlmann. Pour le portefeuille #1, la variance de la prime de risque représente 25% de la variance du montant des sinistres. Pour le portefeuille #2, le montant des sinistres pour un assuré quelconque suit une loi Normale$(\mu, \sigma^2=25)$. La prime de risque est elle-même distribuée dans la population selon une loi Normale$(\alpha,\sigma^2=16)$. Indiquez quel portefeuille mérite la plus grande crédibilité.
+
+------------------------------------------------------------------------
+
+3- Nous travaillons avec la variable aléatoire $X$, de moyenne $m$ et de variance $v$. $m$ est aussi une variable aléatoire, de moyenne 2 et de variance 4, alors que $v$ est une variable aléatoire de moyenne 8 et de variance 32. Déterminer le facteur de crédibilité de Bühlmann accordé à l’expérience de $X$, après 3 observations.
+
+------------------------------------------------------------------------
+
+4- On tire au hasard un dé parmi 3 dés différents normaux. Il y a un dé à 4 faces, un dé à 6 faces et un dé à 8 faces. On obtient un 7. On lance le même dé à nouveau.
+
+a.  Trouvez l’estimé de Bayes de la valeur du prochain lancer.\
+b.  Trouvez l’estimé de Bühlmann de la valeur du prochain lancer.
+
+------------------------------------------------------------------------
+
+5- On a deux types de risques. Le type A suit une loi Uniforme\[0,1\]. Le type B suit une loi Uniforme\[0,2\]. On choisit un type au hasard.
+
+a.  En utilisant la méthode de Bühlmann, si on obtient 0.25 comme première observation, quel est l’estimé de l’observation suivante.\
+b.  En utilisant la méthode de Bayes, si on obtient 0.25 comme première observation, quel est l’estimé de l’observation suivante.\
+c.  Si la première observation était de 0.04, laquelle des deux approches est préférable?\
+d.  Si la première observation était de 1.2, laquelle des deux approches est préférable?
+
+------------------------------------------------------------------------
+
+6- Pour un certain portefeuille d’assurance, un actuaire utilise le modèle de Bühlmann pour un cas Poisson/Gamma, ou plus précisément $S_i|\Theta=\theta \sim Poisson(\theta)$ avec $\Theta \sim gamma(\alpha,\tau)$. Après 4 années, $\mathbf{Z}$ serait de 0.8. L’actuaire décide alors de changer un peu les hypothèses associées à la variable aléatoire $\Theta$. Il double sa variance tout en préservant son espérance.
+
+a.  Combien d’années faut-il maintenant pour le portefeuille ait une crédibilité de 0.8?\
+b.  Si un modèle bayésien était utilisé, combien d’années seraient nécessaires afin que le portefeuille ait une crédibilité de 0.8?
+
+------------------------------------------------------------------------
+
+7- Soit le modèle Géométrique/Beta (Note: La géométrique est un cas particulier de la binomiale négative avec $r=1$). Ainsi:
+
+- $\Pr[S_i = s_i|\Theta = \theta] = \theta (1-\theta)^{s_i}, \ s_i = 0,1,2,...$ ;\
+- $\Theta \sim beta(\alpha,\beta)$.
+
+Trouvez le coefficient de crédibilité $\mathbf{Z}$ du modèle de Bühlmann. Indice: Il y a une méthode très longue et une autre beaucoup plus courte pour résoudre le problème.
+
+------------------------------------------------------------------------
+
+8- Soient les données suivantes pour des polices et des années de couverture:
+
+| Police | Année 1 | Année 2 | Année 3 | Année 4 |
+|:------:|:-------:|:-------:|:-------:|:-------:|
+|   1    |    0    |    1    |    2    |    1    |
+|   2    |    3    |    4    |    2    |    1    |
+|   3    |    0    |    3    |    2    |    1    |
+
+a.  Avec le modèle de Bühlmann, trouvez le coefficient de crédibilité $Z$ pour l’année 5;\
+b.  Nommez un avantage et un désavantage de la méthode de Bühlmann.
+
+------------------------------------------------------------------------
+
+9- En utilisant le modèle de Bühlmann, et en utilisant les deux modèles suivants:
+
+- $S_i|\Theta=\theta \sim Poisson(\theta)$;\
+- $S_i|\Theta=\theta \sim Uniforme(0, 2 \theta)$;
+
+Calculez la prime de la $6^e$ année sachant qu’un assuré a eu au cours de 5 premières années les réalisations de $S_i$: 3,1,5,4,2 et si $\Theta \sim Gamma(10,5)$.
+
+------------------------------------------------------------------------
+
+10- Soit le modèle gamma/gamma. Ainsi:
+
+- $S_i|\Theta = \theta \sim gamma(a,\theta)$;
+- $\Theta \sim gamma(\alpha,\lambda)$.
+
+Trouvez le coefficient de crédibilité $Z$ du modèle de Bühlmann. Indice: Il y a une méthode très longue et une autre beaucoup plus courte pour résoudre le problème.
+
+------------------------------------------------------------------------
+
+11- Complétez les exemples des notes de cours qui n’ont pas été faits en classe.
+
+------------------------------------------------------------------------

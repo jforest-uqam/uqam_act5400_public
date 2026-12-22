@@ -1,0 +1,13 @@
+# Avertissement {#sec-avertissement .unnumbered}
+
+Je commence mon apprentissage en **RBookdown**. Il est ainsi fort probable que vous remarquiez en direct l’évolution de mes connaissances dans la mise-en-page, en fonction des nouvelles versions des notes de cours que vous aurez.
+
+Vous ne serez pas avertis si les modifications apportées aux notes de cours ne sont que cosmétiques (exemple: changement de l’image de la couverture, utilisation de nouvelles polices, etc.). Par contre, vous serez avertis s’il y a des ajouts, des modifications ou des corrections importantes dans le contenu des notes de cours.
+
+------------------------------------------------------------------------
+
+### Autres remarques {#sec-autres-remarques .unnumbered}
+
+- Pour être cohérent avec R, les nombres seront tous écrits en anglais. Ainsi, une virgule sera utilisée pour séparer les milliers, et un point est utilisé pour les décimales.\
+- Il s’agit d’un cours d’actuariat dont l’objectif principal est d’enseigner la théorie de la crédibilité. Les exemples et les applications informatiques n’ont aucunement la prétention d’être les plus efficaces ou même les plus élégants. Si vous pensez avoir un meilleur script R pour faire la même tâche, n’hésitez pas à me contacter.\
+- La première version de ces notes est pour la session d’automne 2022. Il est fort possible que de nombreuses coquilles soient encore présentes dans les notes. Nous corrigerons au fur et à mesure de l’avancement de la session.

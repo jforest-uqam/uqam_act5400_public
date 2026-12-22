@@ -1,0 +1,521 @@
+# Modèles fréquence-sévérité {#sec-modeles-frequence-severite}
+
+Les objectifs du chapitre sont:
+
+- Comprendre l’importances des modèles fréquence-sévérité;
+
+- Comprendre de quelle manière s’exprime un historique de réclamations en fonction du nombre de réclamations et de la sévérité de chaque réclamation;
+
+- Comprendre le concept de dépendance entre les hétérogénéités de la fréquence et de la sévérité.
+
+------------------------------------------------------------------------
+
+*Packages* à utiliser pour le chapitre
+
+``` r
+library(dplyr)
+library(ggplot2)
+```
+
+------------------------------------------------------------------------
+
+## Rappel {#sec-rappel-1}
+
+Au premier chapitre, nous avions vu que la variable aléatoire modélisant la sinistralité pouvait être
+
+- Le nombre de réclamations;\
+- La sévérité des réclamations;\
+- Le coût total de réclamations.
+
+------------------------------------------------------------------------
+
+Nous avions ainsi:
+
+::: {#def-unlabeled-div-100}
+La **fréquence** correspond au nombre de sinistres observés par unité d’exposition: $$\text{Fréquence} = \frac{\sum \text{Réclamations}}{\sum \text{Exposition}} = \frac{\text{Nombre de réclamations}}{\text{Exposition totale}}$$
+:::
+
+::: {#def-unlabeled-div-101}
+La **sévérité** correspond coût moyen d’un sinistre: $$\text{Sévérité} = \frac{\sum \text{Coûts}}{\sum \text{Sinistres}} = \frac{\text{Charge totale}}{\text{Nombre de réclamations}}$$
+:::
+
+::: {#def-unlabeled-div-102}
+La **charge pure** correspond au coût moyen d’assurance par unité d’exposition: $$\text{Charge pure} = \frac{\sum \text{Coûts}}{\sum \text{Exposition}} = \frac{\text{Charge totale}}{\text{Exposition totale}}$$
+:::
+
+------------------------------------------------------------------------
+
+Finalement, nous avions vu la relation entre chacune de ces variables aléatoires grâce à l’équation:
+
+$$\begin{eqnarray*}
+    \text{ Charge pure} &=& \frac{\text{Charge totale}}{\text{Exposition totale}} \\
+    &=&  \underbrace{\frac{\text{Charge totale}}{\text{Nombre de réclamations}}}_{\text{Sévérité}} \times
+    \underbrace{\frac{\text{Nombre de réclamations}}{\text{Exposition totale}}}_{\text{Fréquence}} \\
+    &=& \text{Sévérité} \times \text{Fréquence}
+\end{eqnarray*}$$
+
+------------------------------------------------------------------------
+
+On avait vu qu’en tarification, les actuaires pouvaient
+
+1- Modéliser directement la charge pure,\
+2- Faire l’exercice en deux étapes, avec une modélisation de la fréquence et une modélisation de la sévérité.
+
+Pour la tarification prédictive, c’est-à-dire pour les modèles de crédibilité, nous pouvons aussi procéder avec ces deux étapes.
+
+Dans ce chapitre, nous mettrons de l’avant les modèles de fréquence-sévérité et verrons comment utiliser les appproches de crédibilité.
+
+------------------------------------------------------------------------
+
+## Forme des données {#sec-forme-des-donnees}
+
+Avant de développer les modèles mathématiques, il est pertinent de comprendre la structure des données d’un assureur. Pour un assuré spécifique, les données en assurance ont typiquement la forme suivante:
+
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ | $s_t$ |
++====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
+| 1                   | 0.250               | 5000                | 3                   | 1000                | 3500                | 7500                | 12,000              |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 2                   | 0.195               | 7500                | 0                   | .                   | .                   | .                   | 0                   |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 3                   | 0.125               | 8625                | 2                   | 11,500              | 450                 | .                   | 11,950              |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+
+avec:
+
+- $t$ représentant le numéro du contrat;\
+- $\lambda_t$ représentant la prime *a priori* de la composante fréquence pour le contrat $t$;\
+- $\kappa_t$ représentant la prime *a priori* de la composante fréquence pour le contrat $t$;\
+- $n_t$ le nombre de sinistres réclamés pour le contrat $t$;\
+- $x_{t,j}$ le coût du $j^e$ sinistre du contrat $t$;\
+- $s_t = \sum_{j=1}^{n_{t}} x_{t,j}$ la charge totale pour le contrat $t$.
+
+------------------------------------------------------------------------
+
+### Fréquence et charge pure {#sec-frequence-et-charge-pure}
+
+::: {#prp-unlabeled-div-103}
+L’historique de réclamations de la **fréquence de réclamations** des contrats $1, \ldots, T$ correspond au nombre de réclamations de chacun des $T$ contrats, et se note $n_1, \ldots, n_T = n_{(1:T)}$.
+:::
+
+::: {#prp-unlabeled-div-104}
+L’historique de réclamations de la **charge pure** des contrats $1, \ldots, T$ correspond à la charge pure de chacun des $T$ contrats, et se note $s_1, \ldots, s_T = s_{(1:T)}$.
+:::
+
+------------------------------------------------------------------------
+
+### Sévérité {#sec-severite}
+
+Il est un peu plus difficile de trouver une notation concise pour lister toutes les sévérités d’un même assuré. Sur la base de données en entier, nous avons $\sum_{t=1}^T n_t = n_{\bullet}$ sinistres. Pour lister toutes les réclamations, en divisant par contrat, nous aurons:
+
+- $x_{1,1}, x_{1,2} \ldots, x_{1,n_1}$ sévérités pour le premier contrat;
+- $x_{2,1}, x_{2,2} \ldots, x_{2,n_2}$ sévérités pour le deuxième contrat;
+- …
+- $x_{T,1}, x_{T,2} \ldots, x_{T,n_T}$ sévérités pour le contrat $T$;
+
+------------------------------------------------------------------------
+
+Il est parfois un peu plus difficile de travailler avec un double indice, comme pour la sévérité de la $j^e$ réclamation du $t^e$ contrat, noté $x_{t,j}$.
+
+Ainsi, une stratégie habituellement utilisée en actuariat pour l’analyse de la sévérité est de créer une nouvelle base de données des réclamations, dans laquelle une observation (c’est-à-dire une ligne dans la base de données) correspond à un sinistre. De cette manière, on se retrouve avec une base de données de $n_{\bullet}$ observations.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-105}
+On reprend le tableau suivant listant l’expérience de sinistres d’un seul assuré observé sur 3 contrats:
+
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ | $s_t$ |
++====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
+| 1                   | 0.250               | 5000                | 3                   | 1000                | 3500                | 7500                | 12,000              |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 2                   | 0.195               | 7500                | 0                   | .                   | .                   | .                   | 0                   |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 3                   | 0.125               | 8625                | 2                   | 11,500              | 450                 | .                   | 11,950              |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+
+Convertissez la base de données en base de données des réclamations.
+:::
+
+**(Exemple à faire en classe)**
+
+| $k$ | $t_k$ | $\kappa_k$ | $x_{k}$ |
+|:--:|:--:|:--:|:--:|
+| 1 | 1 | 5000 | 1000 |
+| 2 | 1 | 5000 | 3500 |
+| 3 | 1 | 5000 | 7500 |
+| 4 | 3 | 8625 | 11,500 |
+| 5 | 3 | 8625 | 450 |
+
+La base de données des réclamations a ainsi $n_{\bullet} = 5$ observations. Chaque réclamation $k$ a son contrat $t_k$ qui lui est associé, de même que la bonne valeur de $\kappa_k$ qui a été récupérée en associant une réclamation à son contrat $t$.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-106}
+L’historique de réclamations de la **sévérité** des contrats $1, \ldots, T$ correspond à la sévérité de chacun des $\sum_{t=1}^T n_t = n_{\bullet}$ sinistres qu’il a eu. En lien avec la bse de données des réclamations, on notera l’historique de réclamations comme $x_1, \ldots, x_{n_{\bullet}} = x_{(1:n_{\bullet})}$.
+:::
+
+------------------------------------------------------------------------
+
+::: blue2box
+Pour conclure, cela signifie que pour la fréquence et la charge totale, nous utilisons $T$ observations pour mettre à jour notre connaissance de l’hétérogénéité, alors que pour la sévérité, nous utilisons $n_{\bullet}$ observations.
+:::
+
+------------------------------------------------------------------------
+
+Cela signifie aussi qu’un assuré n’ayant jamais eu de réclamation, même s’il a été assuré pendant plusieurs année, n’a pas de crédibilité individuelle pour sa sévérité.
+
+------------------------------------------------------------------------
+
+### Application en R {#sec-application-en-r}
+
+Dans la base de données utilisées pour supporter la théorie, on peut voir une structure de données assez similaire. Ainsi, pour un véhicule spécifique, nous avons:
+
+``` r
+db.fictif %>%
+  filter(policy_no==6083838 & veh.num == 1) %>%
+  arrange(policy_no, veh.num, renewal_date) %>%
+  group_by(policy_no, veh.num) %>%
+  mutate(contract.no = row_number(),
+         Tot.Cost = Cost1+Cost2+Cost3+Cost4) %>%
+  select(policy_no, veh.num, contract.no, renewal_date, myopie, cheveux, nb.sin, Cost1, Cost2, Cost3, Cost4, Tot.Cost)
+```
+
+``` text
+# A tibble: 8 × 12
+# Groups:   policy_no, veh.num [1]
+  policy_no veh.num contract.no renewal_date myopie cheveux nb.sin  Cost1 Cost2 Cost3 Cost4 Tot.Cost
+      <dbl>   <int>       <int> <date>       <chr>  <chr>    <int>  <dbl> <dbl> <dbl> <dbl>    <dbl>
+1   6083838       1           1 2011-05-18   Non    Bruns        1   121.    0     0      0     121.
+2   6083838       1           2 2012-05-18   Non    Bruns        0     0     0     0      0       0 
+3   6083838       1           3 2013-05-18   Non    Bruns        0     0     0     0      0       0 
+4   6083838       1           4 2014-05-18   Non    Bruns        0     0     0     0      0       0 
+5   6083838       1           5 2015-05-18   Non    Bruns        1  1182.    0     0      0    1182.
+6   6083838       1           6 2016-05-18   Non    Roux         3 20186.  222.  611.     0   21019.
+7   6083838       1           7 2017-05-18   Non    Bruns        0     0     0     0      0       0 
+8   6083838       1           8 2018-05-18   Non    Roux         0     0     0     0      0       0
+```
+
+------------------------------------------------------------------------
+
+Pour convertir ce *jeu de données de fréquence* et *jeu de données de sévérité*, une simple conversion de la base de données peut être faite.
+
+------------------------------------------------------------------------
+
+Nous nous intéressons à la sévérité des réclamations. Cela signifie que nous ne considérons pas les assurés qui n’ont pas réclamé.
+
+``` r
+db <- db.fictif %>%
+  filter(nb.sin > 0)
+
+nrow(db)
+```
+
+``` text
+[1] 63493
+```
+
+``` r
+sum(db$nb.sin)
+```
+
+``` text
+[1] 73703
+```
+
+Le jeu de données *db* contient $63,493$ observations, pour un total de $73,703$ sinistres. En effet, certains assurés ont plus d’une réclamation par contrat. Il nous faut donc modifier le jeu de données *db* pour qu’il y ait un sinistre par observation (caractéristique de ce qu’on appelait *tidy data* au premier chapitre).
+
+------------------------------------------------------------------------
+
+La fonction *gather* du package *tidyr* crée une nouvelle observation pour chacune des colonnes *Cost1* à *Cost7*. Pour ne pas créer d’observation lorsque les colonnes *Cost2* à *Cost7* sont nulles, un filtre est ajouté.
+
+``` r
+library(tidyr)
+db <- db %>%
+  gather(Rang, Cost, Cost1:Cost7) %>%
+  filter(Cost > 0)
+
+nrow(db)
+```
+
+``` text
+[1] 73703
+```
+
+Le jeu de données *db* contient maintenant $73,703$ observations, soit exactement le nombre de sinistres dans la base de données *dbfictif.Rda* originale.
+
+------------------------------------------------------------------------
+
+Si on reprend le même assuré que plus tôt, nous avons donc la liste des 5 réclamations:
+
+``` r
+db %>%
+  filter(policy_no==6083838 & veh.num == 1) %>%
+  arrange(policy_no, veh.num, renewal_date) %>%
+  group_by(policy_no, veh.num) %>%
+  mutate(claim.no = row_number()) %>%
+  select(policy_no, veh.num, claim.no, myopie, cheveux, Cost)
+```
+
+``` text
+# A tibble: 5 × 6
+# Groups:   policy_no, veh.num [1]
+  policy_no veh.num claim.no myopie cheveux   Cost
+      <dbl>   <int>    <int> <chr>  <chr>    <dbl>
+1   6083838       1        1 Non    Bruns     121.
+2   6083838       1        2 Non    Bruns    1182.
+3   6083838       1        3 Non    Roux    20186.
+4   6083838       1        4 Non    Roux      222.
+5   6083838       1        5 Non    Roux      611.
+```
+
+On peut d’ailleurs noter que les caractéristiques du risques montrées, ici *myopie* et *cheveux*, sont correctement associées à chaque réclamation.
+
+------------------------------------------------------------------------
+
+## Indépendance des hétérogénéités {#sec-independance-des-heterogeneites}
+
+Une première manière d’analyser les modèles fréquence-sévérité est de supposer l’indépendance entre l’hétérogénéité de la fréquence de réclamations et de la sévérité de réclamations. On introduit donc:
+
+- un paramètre d’hétérogénéité pour la fréquence, qu’on notera $\Theta_N$, et\
+- un paramètre d hétérogénéité pour la sévérité, qu’on notera $\Theta_X$.
+
+------------------------------------------------------------------------
+
+Formellement, on pourrait ainsi avoir un modèle ayant les hypothèses suivantes:
+
+i.  Le nombre de réclamation du contrat $t$, noté $N_t$, conditionnellement à $\Theta_N=\theta_N$, suit une certaine distribution de moyenne $\lambda_t \theta_N$, pour $k=t,\ldots, T$;\
+ii. La sévérité de la $k^e$ réclamation, noté $X_{k}$, conditionnellement à $\Theta_X=\theta_X$, suit une certaine distribution de moyenne $\kappa_{k} \theta_X$, pour $k=1,\ldots, n_{\bullet}$;\
+iii. Les hétérogénéités $\Theta_N$ et $\Theta_X$ sont indépendantes;\
+iv. Conditionnellement à $\Theta_N$, les variables $N_t$ pour $t=1, \ldots, T$ sont indépendantes.\
+v.  Conditionnellement à $\Theta_X$, les variables $X_{k}$ pour $k=1, \ldots, n_{\bullet}$ sont indépendantes.\
+vi. Conditionnellement à $\Theta_N$ et $\Theta_X$, les variables $N_t$ et $X_{k}$ sont indépendantes pour $t=1, \ldots, T$, et $k=1, \ldots, n_{\bullet}$.
+
+------------------------------------------------------------------------
+
+### Modélisation de la fréquence et de la sévérité {#sec-modelisation-de-la-frequence-et-de-la-severite}
+
+L’indépendance des hétérogénéités $\Theta_N$ et $\Theta_X$ fait en sorte que le nombre de réclamations passées ne donne pas d’information sur la sévérité, et que les sévérités passées ne donne pas d’information sur le nombre de réclamations.
+
+Concrètement, cela signifie qu’on travaillera de manière indépendante pour modéliser d’un côté la fréquence et de l’autre côté pour modéliser la sévérité.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-107}
+Les distributions marginales de la fréquence et de la sévérité se calculent comme à l’habitude:
+
+$$\begin{eqnarray*}
+f_{N_{t}}(n)   = \int_{\Theta} f_{N_{t}}(n|\Theta_N = \theta_N) f_{\Theta_N}(\theta_N) d\theta_N \\
+f_{X_{k}}(x) = \int_{\Theta} f_{X_{k}}(x|\Theta_X = \theta_X) f_{\Theta_X}(\theta_X) d\theta_X
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-108}
+Puisque nous supposons que l’hétérogénéité de la fréquence et l’hétérogénéité de la sévérité sont indépendantes, les distributions *a posteriori* de l’hétérogénéité de la fréquence et de l’hétérogénéité de la sévérité se calculent comme à l’habitude:
+
+$$\begin{eqnarray*}
+f_{\Theta_N|n_{(1:T)}}(\theta_N|n_{(1:T)}) \propto \left(\prod_{t=1}^T f_{N_{t}}(n_t|\Theta_N = \theta_N) \right) f_{\Theta_N}(\theta_N) \\
+f_{\Theta_X|x_{(1:n_{\bullet})}}(\theta_X|x_{(1:n_{\bullet})}) \propto \left(\prod_{k=1}^{n_{\bullet}} f_{X_{k}}(x_{k}|\Theta_X = \theta_X) \right) f_{\Theta_X}(\theta_X)
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-109}
+On pourrait donc avoir un modèle avec des distributions conditionnelles égales à:
+
+- $N_t|\Theta_N=\theta_N \sim Poisson(\lambda_t \theta_N)$ pour $t=1 \ldots, T$,\
+- $X_{k}|\Theta_X = \theta_X \sim Gamma(\kappa_k; \frac{1}{\theta_X})$, pour $k=1 \ldots, n_{\bullet}$
+
+avec $\lambda_t$ et $\kappa_k$ les primes *a priori* de la fréquence et de la sévérité, respectivement. Nous supposons aussi les distribution d’hétérogénéité suivantes.
+
+- Pour la fréquence:
+
+  |  Profils fréquence  |  #1  |  #2  |
+  |:-------------------:|:----:|:----:|
+  | $\Theta_N$ | 0.75 | 1.25 |
+  | $\Pr(\Theta_N)$ | 50%  | 50%  |
+
+- Pour la sévérité:
+
+|  Profils sévérité   | #1  |  #2  |  #3  |
+|:-------------------:|:---:|:----:|:----:|
+| $\Theta_X$ | 0.6 | 1.00 | 1.16 |
+| $\Pr(\Theta_X)$ | 20% | 30%  | 50%  |
+
+On supposera que les hétérogénéités $\Theta_N$ et $\Theta_X$ sont indépendantes. Nous avons ainsi 2 types d’assurés pour la fréquence de réclamations, et 3 types d’assurés pour la sévérité.
+
+Calculez les éléments suivants pour la fréquence et pour la sévérité:
+
+a.  La prime collective,\
+b.  La prime prédictive de l’assuré au temps $T=4$, pour les composantes de fréquence et de la sévérité si un assuré a eu l’historique de réclamations suivant:
+
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ |
++====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
+| 1                   | 0.250               | 5000                | 3                   | 1000                | 3500                | 7500                |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 2                   | 0.195               | 7500                | 0                   | .                   | .                   | .                   |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 3                   | 0.125               | 8625                | 2                   | 11,500              | 450                 | .                   |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 4                   | 0.265               | 6500                | ?                   | ?                   | ?                   | ?                   |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+:::
+
+------------------------------------------------------------------------
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+En ayant en main les primes collectives et les primes prédictives de la composante fréquence et de la composante sévérité, il est donc possible de calculer une prime globale pour l’assuré.
+
+::: {#prp-unlabeled-div-110}
+En sachant que la charge totale peut s’exprimer comme le produit de la fréquence et le sévérité, lorsque nous supposons que nous supposons l’indépendance de l’hétérogénéité de la fréquence et de la sévérité, nous pouvons calculer la prime collective de la charge totale comme:
+
+$$E[S_t] = E[N_t \times X_k] = E[N_t] \times E[X_k]$$
+:::
+
+------------------------------------------------------------------------
+
+Attention: ce résultat ne tient que dans les modèles qui supposent une indépendance entre la fréquence et la sévérité.
+
+------------------------------------------------------------------------
+
+Similairement, nous pouvons aussi calculer la prime prédictive de calculant indépendamment la composante fréquence et la composante sévérité.
+
+::: {#prp-unlabeled-div-111}
+En sachant que la charge totale peut s’exprimer comme le produit de la fréquence et le sévérité, lorsque nous supposons que nous supposons l’indépendance de l’hétérogénéité de la fréquence et de la sévérité, nous pouvons calculer la prime prédictive de la charge totale comme:
+
+$$\begin{align*}
+E[S_{T+1}|n_{(1:T)},x_{(1:n_{\bullet})}] &=
+E[N_{T+1}|n_{(1:T)},x_{(1:n_{\bullet})}] \times
+E[X_{n_{\bullet}+1}|n_{(1:T)},x_{(1:n_{\bullet})}] \\
+&= E[N_{T+1}|n_{(1:T)}] \times
+E[X_{n_{\bullet}+1}|x_{(1:n_{\bullet})}]
+\end{align*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-112}
+Nous reprenons l’exemple précédent. Calculez la prime collective et la prime prédictive de la charge totale comme produit de la fréquence et de la sévérité.
+:::
+
+------------------------------------------------------------------------
+
+**(Exercice à faire en exercice)**
+
+------------------------------------------------------------------------
+
+## Approche par crédibilité linéaire {#sec-approche-par-credibilite-lineaire}
+
+Un autre outil dont nous disposons est la théorie de la crédibilité linéaire, de Bühlmann ou de Bühlmann-Straub. Ainsi, on peut analyser les modèles de tarification fréquence-sévérité en forçant une prime linéaire.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-113}
+On reprend l’énoncé du dernier exemple.
+
+a.  Calculez la prime de crédibilité de Bühlmann-Straub pour la fréquence;
+b.  Calculez la prime de crédibilité de Bühlmann-Straub pour la sévérité;
+c.  Proposez une prime de crédibilité de la charge pure en utilisant les résultats de a) et b).
+:::
+
+**(Exercice à faire à la maison)**
+
+------------------------------------------------------------------------
+
+### Approche non-paramétique {#sec-approche-non-parametique}
+
+L’approche paramétrique des modèles de crédiblité linéaire pose des limites car il n’est pas simple de savoir à quoi pourrait correspondre la distribution paramétrique de la charge totale pour le modèle de l’exemple précédent.
+
+Toutefois, les approches non-paramétriques des modèles de Buhlmann et de Buhlmann-Straub permettent une telle flexibilité.
+
+::: {#exm-unlabeled-div-114}
+On utilise les deux flottes de véhicules suivantes, dont l’expérience est décrite ici:
+
+| Flotte |     Statistique     |  2015   |  2014   |  2013   | 2012 |
+|:------:|:-------------------:|:-------:|:-------:|:-------:|:----:|
+|   1    |    Charge totale    | 342,500 | 281,450 | 182,150 |  .   |
+|        | Nombre de sinistres |    3    |    2    |    1    |  .   |
+|        | Nombre de véhicules |   20    |   24    |   21    |  19  |
+|   2    |    Charge totale    | 510,195 | 420,300 | 398,415 |  .   |
+|        | Nombre de sinistres |    2    |    1    |    1    |  .   |
+|        | Nombre de véhicules |   40    |   33    |   29    |  31  |
+
+a.  Proposez une prime de crédibilité de la charge totale en utilisant l’approche de Buhlmann-Straub;
+b.  Proposez une prime de crédibilité de la fréquence en utilisant l’approche de Buhlmann-Straub;
+c.  Proposez une prime de crédibilité de la sévérité en utilisant l’approche de Buhlmann-Straub;
+d.  Comparez les primes de l’approche fréquence-sévérité avec celles de l’approche sur la charge totale.
+:::
+
+------------------------------------------------------------------------
+
+Pour répondre aux questions a) et b), comme nous avons vu dans le chapitre sur la crédibilité de Buhlmann-Straub, nous devons convertir les sinistralités en sinistralités normalisées. Nous aurions ainsi les sinistralités normalisées suivantes:
+
+| Flotte |     Statistique     |  2015  |  2014  |  2013  | 2012 |
+|:------:|:-------------------:|:------:|:------:|:------:|:----:|
+|   1    |    Charge totale    | 17,125 | 11,727 | 8,674  |  .   |
+|        | Nombre de sinistres | 0.150  | 0.083  | 0.048  |  .   |
+|   2    |    Charge totale    | 12,755 | 12,736 | 13,738 |  .   |
+|        | Nombre de sinistres | 0.050  | 0.030  | 0.034  |  .   |
+
+Dans un tel cas, en utilisant les équations de $\widehat{M^2}$, $\widehat{\Sigma^2}$, etc. du chapitre précédent, il est possible de répondre aux questions a) et b).
+
+**(Développement à faire à la maison)**
+
+------------------------------------------------------------------------
+
+Il est néanmoins intéressant de réaliser que nous pouvons aussi faire une analyse de la crédibilité à accorder à la sévérité. Ainsi, en prenant le détail de chaque sinistre, nous pourrions avoir:
+
++------------+--------------+---------+---------+---------+---------+---------+---------+
+| Flotte     | Statistique  | Sin.#1  | Sin.#2  | Sin.#3  | Sin.#4  | Sin.#5  | Sin.#6  |
++:==========:+:============:+:=======:+:=======:+:=======:+:=======:+:=======:+:=======:+
+| 1          | Sévérité     | 152,101 | 89,400  | 100,999 | 164,800 | 116,650 | 182,150 |
++------------+--------------+---------+---------+---------+---------+---------+---------+
+| 2          | Sévérité     | 271,590 | 238,605 | 420,300 | 398,415 | .       | .       |
++------------+--------------+---------+---------+---------+---------+---------+---------+
+
+Encore une fois, en utilisant les équations de $\widehat{M^2}$, $\widehat{\Sigma^2}$, etc. du chapitre précédent, il est possible de répondre aux questions a) et b).
+
+------------------------------------------------------------------------
+
+## Généralisation: Dépendance des hétérogénéités {#sec-generalisation-dependance-des-heterogeneites}
+
+Dans la dernière section, on supposait une indépendance entre les profils de risque qui affectent la fréquence et les profils de risque qui affectent la sévérité. Réalistement, il semble très improbable que ces profils de risque n’aient pas des éléments en commun.
+
+On pourrait ainsi avoir, par exemple, un même profil d’assuré du portefeuille qui, à la fois, réclame en moyenne davantage et a, en moyenne, des sévérités de réclamations plus élevées.
+
+------------------------------------------------------------------------
+
+Les modèles de tarification utilisés de nos jours incluent une forme de dépendance entre la fréquence et la sévérité, en supposant que le profil de risque de l’assuré, ou encore son paramètre d’hétérogénéité, affecte à la fois le nombre de réclamations et la sévérité des réclamations.
+
+------------------------------------------------------------------------
+
+Bien que le sujet soit intéressant, par manque de temps, nous arrêterons ici pour le cours.
+
+------------------------------------------------------------------------
+
+## Exercices {#sec-exercices-7}
+
+1- En supposant la notation utilisée dans le chapitre pour les différentes variables, transformez cette petite base de données fictive contenant les 5 contrats de deux assurés en base de données de réclamations.
+
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ | $s_t$ |
++====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
+| 1                   | 0.250               | 5000                | 2                   | 8000                | 3500                | .                   | 12,000              |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 2                   | 0.295               | 5500                | 0                   | .                   | .                   | .                   | 0                   |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 3                   | 0.125               | 8725                | 2                   | 11,500              | 450                 | .                   | 11,950              |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 4                   | 0.225               | 6250                | 0                   | .                   | .                   | .                   | 0                   |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+| 5                   | 0.125               | 4000                | 1                   | 1,500               | .                   | .                   | 11,950              |
++---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+
+2- Faire les exemples non-complétés du chapitre.

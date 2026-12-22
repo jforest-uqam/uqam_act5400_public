@@ -1,0 +1,30 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Crédibilité: théorie et applications avec R"
+  author: "Jean-Philippe Boucher"
+  chapters:
+    - index.qmd
+    - 01-avertissement.qmd
+    - 02-introduction.qmd
+    - part: "I Crédibilité de stabilité"
+      chapters:
+        - 03-credibilite-de-stabilite-complete.qmd
+        - 04-credibilite-de-stabilite-partielle.qmd
+    - part: "II Crédibilité de précision"
+      chapters:
+        - 05-credibilite-bayesienne.qmd
+        - 06-credibilite-bayesienne-applications.qmd
+        - 07-credibilite-de-buhlmann.qmd
+        - 08-credibilite-lineaire-exacte.qmd
+        - 09-credibilite-de-buhlmann-straub.qmd
+        - 10-modeles-frequence-severite.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+
+lang: fr

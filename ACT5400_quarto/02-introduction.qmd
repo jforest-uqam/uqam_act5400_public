@@ -1,0 +1,504 @@
+# - Introduction {#sec-introduction}
+
+Les objectifs du chapitre sont:
+
+- Comprendre l’exemple introductif décrivant le problème de crédibilité;\
+- Connaître certaines possibilités de tarification de la prime en fonction de l’historique de sinistralité;\
+- Savoir ce qu’est l’idée fondamentale de la théorie de la crédibilité;\
+- Se rappeler des éléments de base en tarification et en probabilité qui seront nécessaires au cours;\
+- Connaître les fonctionnalités de base de R pour traiter des jeux de données.
+
+------------------------------------------------------------------------
+
+## Exemple introductif {#sec-exemple-introductif}
+
+::: {#exm-unlabeled-div-1}
+Histoire fictive pour mieux expliquer le problème de crédibilité.
+
+- En 1910, la compagnie d’assurance *Parapluie* assurait la couverture de **Bombardier** contre les accidents de travail;
+- Bombardier et un certain nombre de petites entreprises étaient des clients de Parapluie;\
+- Suite à de nombreuses années de converture, Bombardier analyse ses coûts d’assurance et estime que ce qu’il paye en moyenne (prime d’assurance) est beaucoup plus élevé que ce qu’il reçoit (indemnités);
+  - Bombardier se considère un meilleur assuré que les autres clients de Parapluie;
+  - Bombardier veut obtenir des primes d’assurance moins élevées et propose à Parapluie l’arrangement suivant: que Parapluie prenne compte uniquement de son historique de sinistres et non de celui de l’ensemble des assurés pour sa tarification;
+  - Bombardier justifie cela en affirmant que son expérience de sinistre est suffisante, et donc *crédible*.
+:::
+
+L’argumentation semble cohérente et valide, mais on peut reconnaître rapidement qu’il pourrait y avoir quelques problèmes.
+
+------------------------------------------------------------------------
+
+### Implications {#sec-implications}
+
+Les revendications de Bombardier deviennent connues et inspirent un petit constructeur indépendant, **Pangloss Automobile**, à calculer lui aussi l’historique de ses primes payées et de ses indemnités reçues.
+
+- Tout comme Bombardier, Pangloss Automobile remarque que ce qu’il paye en moyenne comme prime annuelle est beaucoup plus élevé que ce qu’il reçoit en indemnités.\
+- Pangloss Automobile demande donc aussi à Parapluie que seulement son historique de sinistres soit utilisé pour le calcul de sa prime annuelle.
+
+Se pourrait-il que Pangloss Automobile ait simplement été chanceux d’avoir un tel historique de sinistres? À partir de quelle **taille** peut-on considérer qu’un portefeuille d’assurance est suffisamment important pour que l’on puisse tarifer uniquement en se basant sur son expérience propre?
+
+------------------------------------------------------------------------
+
+### Formalisation du problème {#sec-formalisation-du-probleme}
+
+Résumons un peu la situation:
+
+- Supposons que nous ayons un grand portefeuille d’assurance et le coût moyen observé par assuré, pour la totalité du portefeuille, est noté $\mu$;\
+
+- Nous observons un assuré particulier pendant $T$ années;\
+
+- Pour cet assuré, nous avons enregistré les montants annuels de sinistre $x_1, x_2, \ldots, x_T$, avec la variable $x_t$ représentant la charge totale de sinistres générée par cet assuré pendant sa $t^e$ année d’observation;
+
+- Notons ainsi:
+
+  $$\overline{X}_T = \frac{x_1 + x_2 + ... + x_T}{T}.$$
+
+------------------------------------------------------------------------
+
+Quelles sont ainsi les possibilités de tarification de la prime au temps $T+1$ (notée $p_{T+1}$) ?
+
+------------------------------------------------------------------------
+
+1.  Réclamer un montant $\overline{X}_T$ à l’assuré $p_{T+1} = \overline{X}_T$. Toutefois, dans ce cas, on renoncerait à toute mutualisation du risque. De plus, une autre conséquence est qu’il devient difficile de tarifer les assurés qui n’ont pas de sinistre. Faudrait-il les couvrir gratuitement ?
+
+2.  Continuer à exiger une prime collective $\mu$, provenant de la tarification *a priori*. La prime serait donc identique pour tous les assurés, soit $p_{T+1} = \mu$. Le problème est que cette solution pourrait ne pas satisfaire les *bons* assurés du portefeuille, comme Bombardier. Ces assurés pourraient ainsi partir s’assurer chez d’autres assureurs leur offrant une prime moindre.
+
+------------------------------------------------------------------------
+
+On peut aussi proposer une sorte de compromis entre ces deux positions extrêmes. Ainsi la prime exigée par la compagnie pour accorder sa protection durant l’année $T+1$ aurait la forme:
+
+$$p_{T+1} = \mathsf{Z} \times \overline{X}_T + (1 - \mathsf{Z}) \times \mu,$$
+
+où $\mathsf{Z}$ est le **facteur de crédibilité**. Il mesure la *crédibilité* que l’on peut accorder à l’expérience de sinistres observée $\overline{X}_T$.
+
+------------------------------------------------------------------------
+
+### Objectif de la théorie de la crédibilité {#sec-objectif-de-la-theorie-de-la-credibilite}
+
+L’objectif fondamental de la théorie de la crédibilité est de trouver une fondement théorique juste afin calculer le plus précisément cette valeur de $\mathsf{Z}$, qu’on appelle le **facteur de crédibilité**.
+
+------------------------------------------------------------------------
+
+## Rappels de notions de tarification {#sec-rappels-de-notions-de-tarification}
+
+Avant de poursuivre dans la construction de la théorie de la crédibilité, il est important de faire quelques rappels de tarification. En effet, comme nous venons de la voir, la théorie de la crédibilité est fortement liée à la tarification, avec l’historique de sinistres individuel venant corriger la tarification de base.
+
+------------------------------------------------------------------------
+
+### Exposition au risque {#sec-exposition-au-risque}
+
+::: {#def-unlabeled-div-2}
+L’**exposition au risque** correspond à la période de temps (en jours, en heure, etc.), sur une durée donnée, pour lequel l’assuré était couvert par l’assurance.
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-3}
+Pour l’année 2015, un assuré sera couvert pour 180 jours si un assuré possède une assurance commençant le 1er juillet 2015 jusqu’au 30 juin 2016.
+:::
+
+------------------------------------------------------------------------
+
+### Sinistralité {#sec-sinistralite}
+
+La sinistralité en assurance est habituellement considérée comme une variable aléatoire en actuariat. Comme actuaire, nous cherchons ainsi à faire une prédiction pour:
+
+- Le nombre de réclamations;\
+- Le coût total de réclamations, souvent appelé charge totale (en anglais: *Loss Cost*).
+
+Il peut être pertinent de normaliser ces variables aléatoires pour obtenir une sinistralité moyenne, pour une exposition de 1. Nous obtenons ainsi:
+
+::: {#def-unlabeled-div-4}
+La **fréquence** correspond au nombre de sinistres observés par unité d’exposition: $$\text{Fréquence} = \frac{\sum \text{Réclamations}}{\sum \text{Exposition}} = \frac{\text{Nombre de réclamations}}{\text{Exposition totale}}$$
+:::
+
+::: {#def-unlabeled-div-5}
+La **charge pure** correspond au coût moyen d’assurance par unité d’exposition: $$\text{Charge pure} = \frac{\sum \text{Coûts}}{\sum \text{Exposition}} = \frac{\text{Charge totale}}{\text{Exposition totale}}$$
+:::
+
+------------------------------------------------------------------------
+
+::: blue2box
+Dans la tradition actuarielle, ce qui est nommé ici charge pure est appelée *prime pure*. Par contre, étant donné que le calcul de la prime implique une forme de distance (voir la prochaine sous-section), il est préférable de ne pas utiliser le terme “prime” pour ne pas créer de confusion inutile.
+:::
+
+------------------------------------------------------------------------
+
+En plus du nombre de réclamations et du coût total, une autre variable aléatoire est communément analysée en actuariat:
+
+::: {#def-unlabeled-div-6}
+La **sévérité** correspond coût moyen d’un sinistre: $$\text{Sévérité} = \frac{\sum \text{Coûts}}{\sum \text{Sinistres}} = \frac{\text{Charge totale}}{\text{Nombre de réclamations}}$$
+:::
+
+------------------------------------------------------------------------
+
+::: blue2box
+La sévérité n’est observée que lorsqu’il y a au moins un sinistre. Un assuré sans réclamation a une sévérité non-observée, et n’a pas une sévérité de 0.
+:::
+
+------------------------------------------------------------------------
+
+::: {#def-unlabeled-div-7}
+Une équation montre le lien qui existe un lien entre fréquence, sévérité et charge pure: $$\begin{eqnarray*}
+        \text{ Charge pure} &=& \frac{\text{Charge totale}}{\text{Exposition totale}} \\
+        &=&  \underbrace{\frac{\text{Charge totale}}{\text{Nombre de réclamations}}}_{\text{Sévérité}} \times
+        \underbrace{\frac{\text{Nombre de réclamations}}{\text{Exposition totale}}}_{\text{Fréquence}} \\
+        &=& \text{Sévérité} \times \text{Fréquence}
+    \end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+Ainsi, en tarification et donc pour le calcul de la prime, les actuaires peuvent:
+
+1- modéliser directement la charge pure, ou encore\
+2- faire l’exercice en deux étapes, avec la fréquence et la sévérité.
+
+Pour le cours, nous resterons souvent plus général et on utilisera une variable aléatoire $S$ pour définir la sinistralité en assurance. La variable aléatoire pourra ainsi représenter la fréquence, la sévérité ou la charge pure.
+
+------------------------------------------------------------------------
+
+### Prime d’assurance {#sec-prime-dassurance}
+
+Le principe même de l’assurance se résume à l’échange entre le risque $S$ d’un assuré (une variable aléatoire) contre une constante $p$ correspondant à une prime d’assurance.
+
+La **prime** correspond ainsi à la constante $p$ qui approche le plus possible la variable aléatoire $S$. Il existe plusieurs manières de quantifier l’expression *la plus proche*. En actuariat, il est habituel de choisir la distance $d_2$ suivante:$$d_2(S,p) = E[(S-p)^2]$$
+
+------------------------------------------------------------------------
+
+::: {#def-unlabeled-div-8}
+La constante $p$ qui d’une variable aléatoire $S$ au sens de l’erreur quadratique est la moyenne.
+:::
+
+**Démonstration**
+
+::: graybox
+Revoir le cours ACT2060 Applications probabilistes des risques actuariels, chapitre 2, pour la démonstration.
+:::
+
+------------------------------------------------------------------------
+
+## Rappels de notions théoriques élémentaires {#sec-rappels-de-notions-theoriques-elementaires}
+
+::: redbox
+Le cours de crédibilité peut se voir comme n’étant qu’un cours utilisant que les quatre théorèmes suivants. Tous ces théorèmes ont été vus dans plusieurs cours. Il est important de revoir en particulier ses notes du cours MAT1700 - Probabilités.
+:::
+
+------------------------------------------------------------------------
+
+### Formule (ou théorème) des probabilités totales {#sec-formule-ou-theoreme-des-probabilites-totales}
+
+::: {#thm-unlabeled-div-9}
+Le **théorème des probabilités totales** indique que: $$\Pr[A] = \sum_i \Pr[A|B_i] \Pr[B_i]$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-exemple1}
+Exemple intuitif pour comprendre le théorème. On cherche à calculer la probabilité d’avoir un accident de voiture, i.e. $A=1$. Ainsi, nous cherchons $\Pr[A=1]$.
+
+Une manière simple de calculer plus facilement cette valeur pourrait être de conditioner sur la météo $B$. Supposons qu’il n’existe que quatre états météorologiques possibles: $$B \in \{Neige, Pluie, Soleil, Autres \} = \{B_1, B_2, B_3, B_4 \}$$
+
+Utilisez le théorême des probabilités totales pour exprimer $\Pr[A=1]$ en fonction de la météo.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Théorème de Bayes {#sec-theoreme-de-bayes}
+
+::: {#thm-unlabeled-div-10}
+Le **théorème de Bayes** indique que: $$\Pr[A|B] = \frac{\Pr[B | A] \Pr(A)}{\Pr[B]} = \frac{\Pr[B|A] \Pr[A]}{\Pr[B|A] \Pr[A] + \Pr[B|A^c] \Pr[A^c]}$$ avec la condition $Pr(B)\neq 0$.
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-11}
+Il serait superflu à ce moment du cours de faire des exemples d’applications du théorême de Bayes puisque nous en ferons en séries pendant le cours. Il est toutefois recommander de revoir ses notes de cours de MAT1700-Probabilités pour se préparer au cours.
+:::
+
+------------------------------------------------------------------------
+
+### Théorèmes de l’espérance totale et de la variance totale {#sec-theoremes-de-lesperance-totale-et-de-la-variance-totale}
+
+::: {#thm-EspTot}
+Le **théorème de l’espérance totale** indique que $$E[X] = E[E[X|Y]]$$.
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#thm-VarTot}
+Le **théorème de la variance totale** indique que $$Var[X] = Var[E[X|Y]]+E[Var[X|Y]]$$.
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#cor-unlabeled-div-12}
+Un corollaire du théorème de la variance totale est que $$Cov[X,Y] = Cov[E[X|Z], E[Y|Z] ] + E[Cov[X,Y|Z]]$$
+:::
+
+**(Preuve à faire à la maison.)**
+
+Le développement se fait comme pour le cas du théorème de la variance totale.
+
+------------------------------------------------------------------------
+
+## Rappels de programmation en R {#sec-rappels-de-programmation-en-r}
+
+Indirectement, l’un des préalables du cours ACT5400-Crédibilité est le cours ACT3035-Laboratoire d’actuariat. Ainsi, vous avez tous une connaissance suffisante de R pour suivre les notes de cours. Il peut par contre être pertinent de refaire un survol de quelques éléments de base qui seront utilisés dans le cours.
+
+------------------------------------------------------------------------
+
+### Importance de R {#sec-importance-de-r}
+
+- En actuariat de l’assurance de dommages (I.A.R.D., ou non-vie), R est l’un des outils les plus utilisés\
+- Avec Python, en science des données, R est aussi l’outil principal\
+- R offre plus d’options que Python pour l’analyse statistique
+
+------------------------------------------------------------------------
+
+### Tidyverse {#sec-tidyverse}
+
+- Certaines fonctions de base, via les *packages* base, stats ou graphics, offrent des solutions intéressantes pour l’analyse de données\
+- Par contre, parce que c’est un logiciel libre (*open source*), la force de R est d’offrir une multitudes de *packages* que n’importe qui peut écrire et diffuser\
+- Récemment, un effort concerté de plusieurs contributeurs a mené au développement du package **Tidyverse**
+
+------------------------------------------------------------------------
+
+::: blue2box
+Coordonné par le légendaire scientifique en chef de RStudio, Hadley Wickham, le *package* **Tidyverse** est une collection de *packages* intentionnellement développés autour du concept de *tidy data*.
+:::
+
+------------------------------------------------------------------------
+
+Pour utiliser **Tidyverse**, on doit tout d’abord télécharger le *package* en passant par la fonction **install.packages()**.
+
+``` r
+install.packages('tidyverse')
+```
+
+Le *package* n’a besoin d’être téléchargé qu’une seule fois (sauf pour les mises-à-jour). Ensuite, à chaque sesssion, il suffit d’appeler le *package* Tidyverse par la fonction **library()**.
+
+``` r
+library(tidyverse)
+```
+
+``` text
+── Attaching core tidyverse packages ──────────────────────────────────────────────────────────────────────────────────────────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.2     ✔ readr     2.1.4
+✔ forcats   1.0.0     ✔ stringr   1.5.0
+✔ ggplot2   3.4.2     ✔ tibble    3.2.1
+✔ lubridate 1.9.2     ✔ tidyr     1.3.0
+✔ purrr     1.0.1     
+── Conflicts ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+```
+
+La notion centrale des *tidy data* est que chacune des observations d’un jeu de données correspond à la même unité d’observation:
+
+- Les **colonnes** du jeu de données représentent ainsi des variables sur ces unités d’observation.\
+- Cela signifie qu’une base de données de type *tidy data* ne contient pas de ligne totalisant d’autres lignes, ou contenant des étiquettes comme les noms de lignes au lieu de variables, etc.\
+- Les *packages* du Tidyverse sont centrés sur des bases de données que nous nommons *data.frame*.\
+- Les fonctions utilisées dans le *package* prennent généralement un *data.frame* comme première entrée, le transforme, et puis crée une version modifiée du *data.frame*.\
+- D’autres structures de données comme les matrices, les vecteurs et les listes sont moins couramment utilisés dans le Tidyverse.\
+- Ce qu’on appelle un *tibble* est similaire à un *data.frame*, mais peut inclure des fonctionnalités supplémentaires.
+
+------------------------------------------------------------------------
+
+::: blue2box
+En assurance I.A.R.D., un *data.frame* adhérant au concept de *tidy data* serait une base de données listant des contrats d’assurance. Sur une même ligne (observation), on peut ainsi trouver des caractéristiques du contrat, de l’assuré, des biens assurés, en plus de certaines statistiques de sinistralité (nombre de sinistres réclamés pour ce contrat, coût de chaque réclamation, etc.)
+:::
+
+------------------------------------------------------------------------
+
+Sur la page Moodle du cours, une base de données d’assurance I.A.R.D. fictive a été déposée. Il suffit de télécharger la base de données sur son ordinateur et d’utiliser la fonction **load()** de R pour y accéder, en pointant vers l’endroit ou la base de données a été sauvée:
+
+``` r
+load('Data/dbfictif.Rda')
+```
+
+La fonction **head()** affiche les premières lignes d’un jeu de données.
+
+``` r
+head(db.fictif)
+```
+
+``` text
+# A tibble: 6 × 32
+  policy_no veh.num renewal_date debut      fin         expo nb.sin Tot.Cost freq_paiement annee_veh sexe  an_naissance annee_permis langue type_prof type_voiture
+      <dbl>   <int> <date>       <date>     <date>     <dbl>  <int>    <dbl>         <dbl>     <dbl> <chr>        <dbl>        <dbl> <chr>  <chr>     <chr>       
+1   6000088       1 2015-11-10   2014-11-10 2015-11-09 1          0       0             12      2010 M             1970         1990 F      Autres    Utilitaires 
+2   6000088       1 2016-11-10   2015-11-10 2016-11-09 0.997      1     186.            12      2010 M             1970         1990 F      Autres    Utilitaires 
+3   6000274       1 2011-02-03   2010-02-03 2011-02-02 0.997      0       0             12      2000 F             1952         1982 A      Hockeyeur Compacte    
+4   6000274       1 2012-02-03   2011-02-03 2012-02-02 1          0       0             12      2000 F             1952         1982 A      Hockeyeur Compacte    
+5   6000274       1 2013-02-03   2012-02-03 2013-02-02 0.997      0       0             12      2000 F             1952         1982 A      Hockeyeur Compacte    
+6   6000274       1 2014-02-03   2013-02-03 2014-02-02 0.997      0       0             12      2000 F             1952         1982 A      Hockeyeur Compacte    
+# ℹ 16 more variables: type_territoire <chr>, utilisation <chr>, voiture <chr>, couleur <chr>, myopie <chr>, alimentation <chr>, cheveux <chr>, Cost1 <dbl>,
+#   Cost2 <dbl>, Cost3 <dbl>, Cost4 <dbl>, Cost5 <dbl>, Cost6 <dbl>, Cost7 <dbl>, ID <chr>, Type <chr>
+```
+
+La fonction **colnames()** liste la totalité des colonnes de la base de données, alors que **nrow()** indique le nombre total d’observation du jeu de données.
+
+``` r
+colnames(db.fictif)
+```
+
+``` text
+ [1] "policy_no"       "veh.num"         "renewal_date"    "debut"           "fin"             "expo"            "nb.sin"          "Tot.Cost"       
+ [9] "freq_paiement"   "annee_veh"       "sexe"            "an_naissance"    "annee_permis"    "langue"          "type_prof"       "type_voiture"   
+[17] "type_territoire" "utilisation"     "voiture"         "couleur"         "myopie"          "alimentation"    "cheveux"         "Cost1"          
+[25] "Cost2"           "Cost3"           "Cost4"           "Cost5"           "Cost6"           "Cost7"           "ID"              "Type"
+```
+
+``` r
+nrow(db.fictif)
+```
+
+``` text
+[1] 386883
+```
+
+Ainsi, avec **head()** et **colnames()**, on peut bien comprendre la structure du jeu de données *db.fictif*. Nous travaillerons sur le jeu de données *db.fictif* pour le cours.
+
+Il existe de nombreux packages dans le tidyverse, mais quelques-uns méritent une attention particulière.
+
+------------------------------------------------------------------------
+
+### dplyr {#sec-dplyr}
+
+Le package *dplyr* fournit des outils complets pour la manipulation de données. Les cinq principales tâches de *dplyr* incluent :
+
+- **select()** permet de choisir un sous-ensemble de colonnes;\
+- **filter()** permet de choisir un sous-ensemble de lignes en fonction de critères logiques;\
+- **arrange()** permet de trier les lignes (observations) en fonction des valeurs des colonnes;\
+- **mutate()** permet d’ajouter ou de modifier le contenu d’une colonne;\
+- **summarize()** permet de réduire un jeu de données à une seule ligne (par groupe) en agrégeant les colonnes en valeurs uniques. Souvent, cette fonction sera utilisée en avec la fonction **group_by()**.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-13}
+En utilisant le jeu de données *db.fictif*, faites les tâches suivantes:
+
+1- Calculer la fréquence moyenne de réclamations en fonction de l’utilisation et de la langue;\
+2- Créer une nouvelle colonne indiquant l’âge de l’assuré au début de sa couverture, et calculer la moyenne de l’âge des assurés en fonction de leur alimentation;\
+3- Créer une nouvelle base de données qui est triée fonction de la date de renouvellement (*renewal_date*).
+:::
+
+------------------------------------------------------------------------
+
+``` r
+db.fictif %>%
+  group_by(utilisation, langue) %>%
+  summarize(freq = mean(nb.sin), .groups = 'drop')
+```
+
+``` text
+# A tibble: 6 × 3
+  utilisation         langue  freq
+  <chr>               <chr>  <dbl>
+1 Loisir              A      0.235
+2 Loisir              F      0.279
+3 Travail-occasionnel A      0.169
+4 Travail-occasionnel F      0.226
+5 Travail-quotidien   A      0.128
+6 Travail-quotidien   F      0.175
+```
+
+``` r
+library(lubridate)
+
+db.fictif %>%
+  group_by(alimentation) %>%
+  mutate(Age = lubridate::year(debut) - an_naissance) %>%
+  summarize(Age.mean = mean(Age), .groups = 'drop')
+```
+
+``` text
+# A tibble: 3 × 2
+  alimentation Age.mean
+  <chr>           <dbl>
+1 Carnivore        38.6
+2 Végétalien       42.0
+3 Végétarien       48.4
+```
+
+``` r
+new.bd <-  db.fictif %>%
+  arrange(renewal_date)
+```
+
+------------------------------------------------------------------------
+
+Quelques remarques:
+
+- Avec **dplyr**, on utilise l’opérateur *pipe*, noté “%\>%”. Il est généralement admis que ce nouvel opérateur aide à mieux lire le code.\
+- Pour travailler avec les dates, et extraire l’année d’une colonne remplie dans une date, nous avons fait référence à un *package*, et tout comme on l’avait fait pour tidyverse, on appelle le package avec la fonction **library()** (il faut avoir préalablement téléchargé le *package* avec la fonction **install.package()**)
+
+::: blue2box
+Les 5 tâches principales de **dplyr**, souvent en utilisant des fonctions permettant de fusionner deux jeux de données (par exemple, **inner_join()**, **left_join()**, etc.), nous sommes capables de répliquer les fonctionnalités usuelles des requêtes SQL.
+
+Une vaste gamme d’opérations d’analyse de données peut être réduit à des combinaisons de ces fonctions, avec quelques autres tâches fournies par dplyr, telles que **rename()**, **count()**, **bind_rows()**, **pull()**, etc..
+:::
+
+------------------------------------------------------------------------
+
+### ggplot2 {#sec-ggplot2}
+
+Le *package* **ggplot2** est le système graphique approprié pour le package **tidyverse**.
+
+L’idée générale du package est de construire des graphiques par étape, en ajoutant successivement des couches au graphique. Une quantité importante de détails et d’information sur **ggplot2** peut être trouvé sur le web. Il est recommandé à tous d’y jeter un coup d’oeil pour mieux comprendre comment construire un graphique.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-14}
+En utilisant encore une fois le jeu de données *db.fictif*, illustrez la fréquence de réclamation par année (en fonction de la colonne *debut*).
+:::
+
+``` r
+library(lubridate)
+
+db <- db.fictif %>%
+  mutate(Year = lubridate::year(debut)) %>%
+  group_by(Year) %>%
+  summarize(tot.nbsin = sum(nb.sin), 
+            tot.expo  = sum(expo), 
+            .groups = 'drop') %>%
+  mutate(freq = tot.nbsin/tot.expo )
+
+ggplot()+
+  geom_line(aes(x=as.factor(Year), y=freq, group = 1), data=db)+
+  geom_point(aes(x=as.factor(Year), y=freq, group = 1), data=db)+
+  scale_x_discrete()+
+  xlab("Année") + 
+  ylab("Fréquence") +
+  theme_bw()
+```
+
+![](figures/unnamed-chunk-11-1.png){width="672"}
+
+### Autres {#sec-autres}
+
+En plus des *packages* que nous venons de couvrir, il existe de nombreux autres *packages* utiles pour travailler avec les bases de données d’assurance.
+
+------------------------------------------------------------------------
+
+::: blue2box
+Il est à noter, d’ailleurs, que je suis loin d’être un expert en programmation. Certains des codes que je proposerai dans ces notes de cours peuvent probablement être plus efficaces. L’objectif en actuariat est plus souvent d’obtenir une réponse, ou proposer une solution, que de créer des scripts efficaces et rapides. Pour chercher à effectuer une tâches avec R, n’oubliez jamais que Google est votre ami.
+:::
+
+------------------------------------------------------------------------
+
+## Exercices {#sec-exercices}
+
+En utilisant le jeu de données *db.fictif*, faites les tâches suivantes en R:
+
+1- Calculer la fréquence moyenne de réclamations en fonction de la couleur de la voiture et du type de profession du conducteur principal;\
+2- Créer une nouvelle colonne indiquant l’âge de l’assuré au début de sa couverture, et proposer des intervalles d’âge pour la tarification (fréquence, sévérité, charge pure);\
+3- Avec *ggplot*, illustrez la fréquence, la sévérité et la charge pure pour chaque groupe d’âge (définis au point 2);\
+4- Analysez les autres variables de segmentation disponibles pour trouver les variables qui semblent les meilleures pour tarifer.

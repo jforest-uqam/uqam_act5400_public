@@ -1,0 +1,1158 @@
+# Crédibilité bayésienne {#sec-credibilite-bayesienne}
+
+Les objectifs du chapitre sont:
+
+- Comprendre la théorie bayésienne;\
+- Connaître les définitions et les termes utilisés en crédibilité bayésienne;\
+- Pouvoir dériver la distribution marginale, la distribution *a posteriori* et la distribution prédictive d’un modèle bayésien;\
+- Pouvoir obtenir la prime de risque, la prime collective, la prime *a priori* et la prime prédictive d’un modèle bayésien;\
+- Pouvoir calculer les primes d’assurés d’une base de données d’assurance en utilisant R.
+
+------------------------------------------------------------------------
+
+::: blue2box
+Attention, il s’agit du chapitre le plus important du cours. Tout ce qui est vu dans la suite du cours se base sur la théorie bayésienne.
+:::
+
+------------------------------------------------------------------------
+
+*Packages* à utiliser pour le chapitre
+
+``` r
+library(dplyr)
+library(ggplot2)
+```
+
+## Introduction {#sec-introduction-1}
+
+Tel qu’en témoigne le titre de ce chapitre, nous utiliserons la théorie bayésienne pour calculer une prime crédibilisée. Nous utiliserons aussi le terme de **prime prédictive**, ce qui correspond à la tarification d’un assuré en fonction de son historique de sinistres.
+
+Au chapitre précédent, on parlait de crédibilité de stabilité. On réfère souvent à la crédibilité bayésienne en parlant de **crédibilité de précision**.
+
+------------------------------------------------------------------------
+
+### Exemple des deux urnes {#sec-exemple-des-deux-urnes}
+
+::: {#exm-urnes1}
+On suppose 2 urnes $A$ et $B$. L’urne A contient $10$ balles numérotées de $1$ à $10$, et l’urne B contient $5$ balles numérotées de $1$ à $5$. On sélectionne une urne au hasard, dans laquelle nous effectuons plusieurs tirages consécutifs avec remise. On note $U$, la variable aléatoire représentant l’urne pigée et, $T_i$ le résultat du $i^e$ tirage.
+
+a.  Calculez la valeur espérée d’un premier tirage si nous connaissons l’urne pigée;\
+b.  Calculez la valeur espérée d’un premier tirage si nous ne connaissons pas l’urne pigée;\
+c.  Lors du premier tirage, nous pigeons une balle dont le numéro est $3$. Déterminez la probabilité que la bille pigée provienne de l’urne A, ou encore de l’urne B;\
+d.  Déterminez la valeur espérée du deuxième tirage, sachant que nous ne connaissons pas l’urne choisie et que nous avons pigé une balle dont le numéro était $3$ lors du premier tirage.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Quelques remarques importantes suite à ce premier exemple:
+
+- Lorsque nous ne connaissons pas l’urne pigée pour les tirages, tous les tirages sont dépendants;\
+- Lorsque nous connaissons l’urne pigée pour les tirages, tous les tirages sont indépendants. On dit que les tirages sont *conditionnellement* indépendants;\
+- Il s’agit d’un exemple classique pour expliquer la différence entre une **contagion apparente** et une **vraie contation**:
+
+> Le fait d’avoir obtenu une bille numérotée $3$ au premier tirage **ne modifie pas la manière dont seront effectués les prochains tirages**, mais nous donne meilleure une idée de l’identité de l’urne pigée. Ainsi, alors que nous avions $50\%$ d’avoir pigée l’urne $A$ au début de l’expérience, nous passons à une probabilité de $33.3\%$ lorsque nous savons que le premier tirage est une bille numérotée $3$.
+
+- Une illustration de **vraie contagion** serait de modifier la composition des urnes en fonction des tirages passés, par exemple, ajouter de nouvelles billes en fonction de la bille pigée.
+
+------------------------------------------------------------------------
+
+::: blue2box
+En 3e année du baccalauréat en actuariat, l’exemple précédent peut sembler trop simple. Pourtant, il capture pratiquement tous les éléments importants de la théorie de la crédibilité bayésienne.
+
+Dans votre étude pour le cours, si tout semble devenir trop complexe, particulièrement la notation et les définitions, je recommande de refaire cet exemple plusieurs fois pour mieux comprendre la formalisation mathématique que nous verrons plus tard.
+:::
+
+------------------------------------------------------------------------
+
+### Exemple des deux types de conducteurs {#sec-exemple-des-deux-types-de-conducteurs}
+
+::: {#exm-conducteurs}
+Les études en sécurité routière sont claires: le risque d’avoir un accident est fortement augmenté lorsque le conducteur utilise son téléphone en conduisant.
+
+Malheureusement, lorsque les agents d’assurance posent la questions, les assurés n’avouent pas être des *texteurs*. Nous avons toutefois les statistiques suivantes:
+
+- Il existe 2 types de conducteurs $C$ au sein de la population: une proportion $p_b$ de bons conducteurs qui ne textent pas au volant, et une proportion $p_m$ de mauvais conducteurs qui textes. On aurait pu aussi les appeler les *texteurs* et les *non-texteurs*;\
+- On ne sait pas à quel type de conducteurs $C$ appartient chaque assuré;\
+- Le nombre de sinistres réclamés par un assuré pour l’année $t$, $N_{t}$, suit une loi de Poisson de moyenne $\lambda_b$ pour les bons conducteurs et de moyenne $\lambda_m$ pour les mauvais conducteurs;\
+- Lorsque nous connaissons le type de conducteur (texteurs ou non-texteurs), le nombre de sinistres réclamés à une certaine année est indépendant du nombre de sinistres réclamés à une autre année.
+
+Pour un assuré quelconque, calculez:
+
+a.  $E[N_t|C=b]$ et $E[N_t|C=m]$, l’espérance du nombre de réclamations à l’année $t$ lorsque nous connaissons le type du conducteur;
+b.  $E[N_t]$, l’espérance du nombre de réclamation à l’année $t$ lorsque nous ne connaissons pas le type du conducteur;
+c.  Déterminez la probabilité que $C=b$, si le conducteur a réclamé $k$ sinistres au cours de l’année $t=1$;
+d.  $E[N_2|N_1 = k]$, l’espérance du nombre de réclamation à l’année $t=2$, sachant que l’assuré a réclamé $k$ sinistres au cours de l’année $t=1$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+L’analogie entre ce dernier exemple et celui des urnes est direct. On peut néanmoins commencer à reconnaître l’idée d’une certaine forme de tarification puisque:
+
+- $E[N_1]$ pourrait représenter la prime de la composante fréquence pour un nouvel assuré (appelée **prime *a priori*** );
+
+- $E[N_2|N_1=k]$ pourrait représenter la prime de la composante fréquence d’un assuré lors de son renouvellement, sachant qu’il a réclamé $k$ fois lors de son premier contrat (appelée **prime prédictive**).
+
+------------------------------------------------------------------------
+
+L’exemple est plutôt général avec des valeurs de $p_b, p_m, \lambda_b$ et $\lambda_m$. Voyons ce que tout cela implique avec des valeurs numériques.
+
+``` r
+## initialisation des parametres ##
+p_b <- 0.6
+p_m <- 1 - p_b
+lambda_b <- 0.10
+lambda_m <- 0.50
+
+## Calcul de primes a priori ##
+(prime_apriori <- p_b*lambda_b + p_m*lambda_m)
+```
+
+``` text
+[1] 0.26
+```
+
+``` r
+## Calcul de primes predictives ##
+all.prime <- data.frame()
+for(k in 0:10){
+    num.bayes_b <- dpois(k, lambda = lambda_b) * p_b
+    num.bayes_m <- dpois(k, lambda = lambda_m) * p_m
+    pr.bayes_b <- num.bayes_b/(num.bayes_b+num.bayes_m)
+    pr.bayes_m <- 1 - pr.bayes_b
+    prime_pred <-  pr.bayes_b*lambda_b + pr.bayes_m*lambda_m
+    pct <- 100*prime_pred/prime_apriori - 100
+    all.prime <- rbind(all.prime, 
+    c(k, 100*pr.bayes_b, 100*pr.bayes_m, prime_pred, pct))
+}
+colnames(all.prime) <- c("k", "pb", "pm", "Prime", "Pct")
+all.prime %>% mutate_at(vars(pb, pm, Prime, Pct), ~ round(., 3))        
+```
+
+``` text
+    k     pb      pm Prime     Pct
+1   0 69.114  30.886 0.224 -14.022
+2   1 30.918  69.082 0.376  44.742
+3   2  8.216  91.784 0.467  79.668
+4   3  1.759  98.241 0.493  89.602
+5   4  0.357  99.643 0.499  91.759
+6   5  0.072  99.928 0.500  92.198
+7   6  0.014  99.986 0.500  92.286
+8   7  0.003  99.997 0.500  92.303
+9   8  0.001  99.999 0.500  92.307
+10  9  0.000 100.000 0.500  92.308
+11 10  0.000 100.000 0.500  92.308
+```
+
+------------------------------------------------------------------------
+
+- Pour les valeurs choisies dans l’application informatique, on voit que la probabilité que l’assuré soit un bon conducteur approche zéro rapidement lorsque $k$ augmente, ce qui fait que la prime tend vers $0.50$, le nombre de réclamations attendues d’un mauvais conducteur.
+
+- Peu importe le nombre de réclamations $k$, la prime prédictive de cet exemple sera toujours entre $0.10$ et $0.50$.
+
+- La diminution de prime est lente: la seule manière d’avoir une diminution de prime est de ne pas réclamer. Dans un tel cas, la prime passe de $0.26$ à $0.224$. À l’inverse, l’augmentation de prime peut être rapide si l’assuré réclame beaucoup.
+
+------------------------------------------------------------------------
+
+::: {#exm-conducteurs2}
+En suite de l’exemple précédent, calculez: $$E[N_{11}|N_1=n_1, N_2=n_2, \ldots, N_{10} =n_{10}].$$
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+On voit que l’espérance prédictive pour la $T+1^e$ année, que l’on note $E[N_{T+1}|N_1=n_1, N_2=n_2, \ldots, N_{T} =n_{T}]$, dépend uniquement de:
+
+1- La valeur de $T$;
+
+2- La somme des réclamations des $T$ dernières années, $\sum_{t=1}^{T} n_t$.
+
+> Cela signifie que la répartition de ces réclamations à travers les $T$ dernières années ne changent aucunement l’espérance prédictive. Un assuré réclamant une fois tous les ans, pendant $T$ années, aura la même prime prédictive qu’un assuré ayant réclamé la totalité de ses $T$ réclamations pendant la même année.
+
+------------------------------------------------------------------------
+
+Application des résultats à l’aide de R.
+
+``` r
+## historique de 10 ans ###
+all.prime <- data.frame()
+for(sum.n in 0:15){
+    num.bayes_b <- exp(-10*lambda_b) * lambda_b^sum.n * p_b
+    num.bayes_m <- exp(-10*lambda_m) * lambda_m^sum.n * p_m
+    pr.bayes_b <- num.bayes_b/(num.bayes_b+num.bayes_m)
+    pr.bayes_m <- 1 - pr.bayes_b
+    prime_pred <-  pr.bayes_b*lambda_b + pr.bayes_m*lambda_m
+    all.prime <- rbind(all.prime, 
+    c(sum.n, 100*pr.bayes_b, 100*pr.bayes_m, prime_pred))
+}
+colnames(all.prime) <- c("sum.n", "pb", "pm", "Prime")
+all.prime %>% mutate_at(vars(pb, pm, Prime), ~ round(., 3))     
+```
+
+``` text
+   sum.n     pb      pm Prime
+1      0 98.794   1.206 0.105
+2      1 94.246   5.754 0.123
+3      2 76.613  23.387 0.194
+4      3 39.584  60.416 0.342
+5      4 11.585  88.415 0.454
+6      5  2.554  97.446 0.490
+7      6  0.521  99.479 0.498
+8      7  0.105  99.895 0.500
+9      8  0.021  99.979 0.500
+10     9  0.004  99.996 0.500
+11    10  0.001  99.999 0.500
+12    11  0.000 100.000 0.500
+13    12  0.000 100.000 0.500
+14    13  0.000 100.000 0.500
+15    14  0.000 100.000 0.500
+16    15  0.000 100.000 0.500
+```
+
+------------------------------------------------------------------------
+
+- Pour une valeur de $T$ fixée à 10, la seule variable qui peut modifier la prime est $\sum_{t=1}^{T} n_t$;
+
+- Contrairement à la crédibilité de stabilité, on voit que la prime d’un assuré peut changer après une seule année d’expérience;
+
+- Un assuré avec 2 réclamations ou moins au cours des 10 dernières années a une prime plus basse que la prime *a priori* ($0.26$);
+
+- La probabilité qu’un assuré ayant 10 réclamations au cours des 10 dernières soit un mauvais conducteur est de $99.999\%$;
+
+- La probabilité qu’un assuré n’ayant aucune réclamation au cours des 10 dernières soit un bon conducteur est de $98.794\%$.
+
+------------------------------------------------------------------------
+
+En modifiant légèrement le code informatique plus haut, il est aussi possible de calculer la prime d’un assuré selon la longueur de son historique de sinistres. Les graphiques ci-dessous présentent l’évolution de la prime en fonction du nombre de sinistres, pour un historique de 10 ans, de 100 ans et de 500 ans.
+
+![](figures/unnamed-chunk-68-1.png){width="672"}![](figures/unnamed-chunk-68-2.png){width="672"}![](figures/unnamed-chunk-68-3.png){width="672"}
+
+------------------------------------------------------------------------
+
+On y voit qu’il devient de plus en plus facile d’identifier le profil du conducteur (bon ou mauvais) en augmentant l’historique de réclamations.
+
+------------------------------------------------------------------------
+
+## Hétérogénéité {#sec-heterogeneite}
+
+On réfère souvent au terme d’**hétérogénéité** lorsqu’on parle de ces catégories invisibles, du type bon ou mauvais conducteur.
+
+Formellement, on rend compte de l’hétérogénéité en introduisant un effet aléatoire $\Theta$ (par exemple, le fait d’être un conducteur $b$ ou $m$), et $\Theta$ représente le niveau de risque inconnu de l’assuré.
+
+La présence d’hétérogénéité dans un portefeuille d’assurance fait en sorte que le profil du conducteur devient lui aussi une variable aléatoire.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-36}
+On pourrait donc formaliser l’exemple des bons et mauvais conducteurs en introduisant un effet aléatoire $\Theta$ pour remplacer le type de conducteurs $C$. Dans un tel cas, on dira que le portefeuille d’assurance se divise en $2$ types de conducteurs avec $N_t|\Theta=\theta \sim Poisson(\theta)$ et:
+
+|      Profils       |                 #1 |                 #2 |
+|:------------------:|-------------------:|-------------------:|
+| $\Theta$ | $\theta_1$ | $\theta_2$ |
+| $\Pr(\Theta=\theta)$ | $p_1$ | $p_2$ |
+
+En exercice, refaites l’exemple avec la nouvelle notation.
+:::
+
+**(Exemple à faire en classe)**
+
+Les résultats obtenus dans l’exemple des conducteurs seront toujours valides, seule la notation et l’écriture du problème auront changé.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-37}
+On généralise le problème et on suppose maintenant que le portefeuille d’assurance se divise en $J$ types de conducteurs. Ainsi, nous avons $N_t|\Theta=\theta \sim Poisson(\theta)$ et:
+
++--------------------------+--------------------+--------------------+--------------------+--------------------+
+| Profils                  | #1                 | #2                 | $\ldots$ | #J                 |
++:========================:+:==================:+:==================:+:==================:+:==================:+
+| $\Theta$       | $\theta_1$ | $\theta_2$ | $\ldots$ | $\theta_J$ |
++--------------------------+--------------------+--------------------+--------------------+--------------------+
+| $\Pr(\Theta=\theta)$       | $p_1$ | $p_2$ | $\ldots$ | $p_J$ |
++--------------------------+--------------------+--------------------+--------------------+--------------------+
+
+Montrez que:
+
+a.  La distribution de l’hétérogénéité $\Theta$, sachant $N_1=n_1, \ldots, N_{T} =n_{T}$, s’exprime comme:
+
+$$\Pr[\Theta=\theta_k|N_1=n_1, \ldots, N_{T} =n_{T}] = \frac{\exp(-T \theta_k) \theta_k^{\sum_{t=1}^{T} n_t} p_k}
+{\sum_{j=1}^J \exp(-T \theta_j) \theta_j^{\sum_{t=1}^{T} n_t} p_j}, \forall k \in {1, \ldots, J}.$$
+
+b.  La forme de la prime prédictive s’exprime comme:
+
+$$E[N_{T+1}|N_1=n_1, \ldots, N_{T} =n_{T}] =  \frac{\sum_{j=1}^J \theta_j \exp(-T \theta_j) \theta_j^{\sum_{t=1}^{T} n_t} p_j}
+{\sum_{j=1}^J \exp(-T \theta_j) \theta_j^{\sum_{t=1}^{T} n_t} p_j}.$$
+:::
+
+**(Exemple à faire à la maison)**
+
+------------------------------------------------------------------------
+
+Il peut être intéressant de voir un peu plus concrètement ce genre de modèle. Ainsi, pour $N_t|\Theta=\theta \sim Poisson(\theta)$, on peut supposer $J$ types de conducteurs différents, avec:
+
++--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+
+| Profils            | #1                 | #2                 | $\ldots$ | #j                 | $\ldots$ | #J                 |
++:==================:+:==================:+:==================:+:==================:+:==================:+:==================:+:==================:+
+| $\Theta$ | $\frac{1}{2J}$ | $\frac{2}{2J}$ | $\ldots$ | $\frac{j}{2J}$ | $\ldots$ | $\frac{J}{2J}$ |
++--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+
+| $\Pr(\Theta=\theta)$ | $\frac{1}{J}$ | $\frac{1}{J}$ | $\ldots$ | $\frac{1}{J}$ | $\ldots$ | $\frac{1}{J}$ |
++--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+
+
+Les graphiques ci-dessous illustrent l’évolution de la prime d’assurance d’un assuré en fonction de son historique de sinistres sur 10 ans pour $J \in \{2,5,10, 20\}$.
+
+Les lignes pointillées bleues représentent chaque $\lambda_j, j=1,\ldots, J$, alors que la ligne pointillée rouge représente la prime *a priori*.
+
+![](figures/unnamed-chunk-70-1.png){width="672"}
+
+![](figures/unnamed-chunk-72-1.png){width="672"}
+
+![](figures/unnamed-chunk-74-1.png){width="672"}
+
+![](figures/unnamed-chunk-76-1.png){width="672"}
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-38}
+En exercice informatique, écrivez un code informatique qui calcule la prime prédictive pour n’importe quel temps $T$ et n’importe quel nombre de profils $J$. De plus, générez les mêmes figures que celles ci-dessus.
+:::
+
+------------------------------------------------------------------------
+
+## Définitions, notations et hypothèses {#sec-definitions-notations-et-hypotheses}
+
+Les exemples introductifs avaient pour objectif de donner un sens à l’utilisation de la théorie bayésienne pour l’actuariat. Nous sommes passés un peu rapidement sur certains éléments théoriques et avons fait certains raccourcis utiles pour obtenir nos résultats.
+
+Un certain formalisme mathématique et l’établissement de définitions sont nécessaires pour poursuivre notre apprentissage de la crédibilité bayésienne.
+
+------------------------------------------------------------------------
+
+### Modèle mathématique et hypothèses {#sec-modele-mathematique-et-hypotheses}
+
+L’objectif principal de la crédibilité bayésienne est de proposer une structure de tarification **prédictive** à tous les $m$ assurés d’un portefeuille d’assurance.
+
+Pour la structure des modèles de crédibilité bayésienne à construire, pour tous les assurés $i=1, \ldots, m$, on posera habituellement la distribution pour le couple de variables aléatoire suivant: $S_{i,t}| \Theta=\theta$, et $\Theta$.
+
+Pour $S_{i,t}$ que $\Theta$ discrètes ou continues, les hypothèses usuelles sont de supposer que:
+
+i.  Pour deux assurés $i$ et $j$, pour toutes les années $t_1$ et $t_2$, $S_{i,t_1}$ et $S_{i,t_2}$ sont indépendants;
+
+ii. Pour $t=1, \ldots, T$, pour un même assuré $i$, les $S_{i,t}$ sont dépendants, mais les $S_{i,t}| \Theta=\theta$ sont (conditionnellement) indépendants.
+
+------------------------------------------------------------------------
+
+**Interprétations des résultats**
+
+- Chaque assuré $i$ possède son propre paramètre $\theta$, affectant toutes les variables aléatoires annuelles $S_{i,t}$ modélisant sa sinistralité;
+
+- La sinistralité de chaque assuré est indépendante des autres assurés;
+
+- Même si chaque assuré a son propre $\theta$, inconnu de l’assureur, les $\theta$ proviennent d’une même distribution;
+
+- Le profil de risque de chaque assuré est indépendant des profils de risque des autres assurés.
+
+------------------------------------------------------------------------
+
+::: blue2box
+Le modèle de crédibilité défini plus haut implique que les réalisations de $S_{i,t}$ sont **conditionnellement** indépendantes pour le même assuré $i$. Mathématiquement, cela signifie que (on enlève l’indice $i$ pour simplifier la notation):
+
+$$f(s_{1}, s_{2}, ..., s_{T}|\Theta = \theta) = \prod_{t=1}^T  f(s_{t}|\Theta = \theta).$$
+
+Note: pour éviter des toujours doubler les résultats en discret et en continu, nous supposerons que la fonction de probabilité $\Pr(S_{t}= s)$ se note aussi $f_{S_{t}}(s) = \Pr(S_t = s)$.
+
+Il est très important de comprendre que l’indépendance conditionelle n’est pas équivalente à l’indépendance. Ainsi (on enlève l’indice $i$ pour simplifier la notation): $$f(s_{1}, s_{2}, ..., s_{T}) \ne \prod_{t=1}^T  f(s_{t}).$$
+:::
+
+------------------------------------------------------------------------
+
+### Distributions utilisées {#sec-distributions-utilisees}
+
+La théorie bayésienne fait un usage de certaines distributions qui ont été définies. Afin de s’assurer de l’utilisation correcte des différentes distributions, effectuons un résumé de celles-ci.
+
+------------------------------------------------------------------------
+
+1 - **La distribution conditionnelle de $S_{i,t}|\Theta = \theta$**
+
+Ceci correspond à distribution de la sinistralité $S_{i,t}$, sachant le paramètre de risque $\Theta = \theta$. Cette distribution est souvent connue, ou posée lors de la construction de la modélisation.
+
+------------------------------------------------------------------------
+
+2- **La distribution *a priori* de $\Theta$**
+
+Ceci correspond à distribution du paramètre de risque $\Theta$. Cette distribution est souvent supposée lors de la construction de la modélisation.
+
+------------------------------------------------------------------------
+
+3- **La distribution marginale de $S_{i,t}$**
+
+Ceci correspond à distribution de la sinistralité $S_{i,t}$, de l’assuré $i$ à son contrat $t$, lorsque le paramètre de risque $\Theta$ a été introduit et utilisé dans le modèle. Cette distribution doit être calculée en utilisant la distribution conditionnelle de $S_{i,t}|\Theta= \theta$ et la distribution *a priori* de $\Theta$ (théorème des probabilités totales):
+
+$$\begin{eqnarray*}
+    f_{S_{i,t}}(s) = \int_{\Theta} f_{S_{i,t}}(s|\Theta = \theta) f_{\Theta}(\theta) d\theta \\
+\end{eqnarray*}$$
+
+------------------------------------------------------------------------
+
+4- **La distribution *a posteriori* de $\Theta$**
+
+::: {#prp-aposteriori}
+La distribution *a posteriori* de $\Theta$, sachant les réalisations passées $S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}$ s’exprime comme:
+
+$$\begin{align*}
+f_{\Theta}(\theta|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T})    
+&= \frac{\left(\prod_{t=1}^T f_{S_{i,t}}(s_{i,t}|\Theta= \theta)\right) g_{\Theta}(\theta)}
+{\int_{\Theta} \left(\prod_{t=1}^T f_{S_{i,t}}(s_{i,t}|\Theta= \theta)\right) g_{\Theta}(\theta) d\theta }
+\end{align*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+5- **La distribution prédictive de $S_{i,T+1}$, sachant les réalisations passées $S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}$**
+
+::: {#prp-predictive}
+La distribution prédictive de $S_{i,T+1}$, sachant les réalisations passées $S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}$ s’exprime comme:
+
+$$\begin{align*}
+f_{S_{i,T+1}}(&s_{i,T+1}|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}) \\
+&= \int_{\Theta} f_{S_{i,T+1}}(s_{i,T+1}|\Theta= \theta)  f_{\Theta}(\theta|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}) d\theta\\
+\end{align*}$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Primes utilisées {#sec-primes-utilisees}
+
+En crédibilité bayésienne, on réfère souvent à au moins **quatre différents types de primes**.
+
+------------------------------------------------------------------------
+
+1- **La prime de risque: $\mu(\Theta) = E[S_{i,t}|\Theta]$**
+
+Elle correspondrait à la prime qu’on chargerait si on connaissait le profil de risque de l’assuré. La prime de risque est toutefois inconnue, car on ne connaît pas la valeur de $\Theta$ pour chacun des assurés. Ainsi, $\mu(\Theta)$ doit être vue comme une variable aléatoire.
+
+::: blue2box
+La prime de risque $\mu(\Theta)$ doit être vue comme une fonction $\mu()$ qui dépend uniquement de son argument $\Theta$. En ce sens, pour les $t, t=1, \ldots, T$ contrats d’un assuré $i, i=1, \ldots, m$, la prime de risque ne dépend ni de $t$, ni de $i$, et est donc constante pour tous les contrats et tous les assurés.
+:::
+
+------------------------------------------------------------------------
+
+2- **La prime *a priori* ou la prime collective: $E[S_{i,t}] = E_{\Theta}\left[\mu(\Theta)\right]$**
+
+$$\begin{eqnarray*}
+E[S_{i,t}] &=& E_{\Theta}\left[\mu(\Theta)\right] = E_{\Theta}\left[E[S_{i,t}|\Theta]\right] = \int_{\Theta} \mu(\theta) g_{\Theta}(\theta) d\theta
+\end{eqnarray*}$$
+
+Il y a deux manières de voir cette prime:
+
+i.  La prime attribuée à un nouvel assuré dont on ne connaît ni le niveau de risque ni son historique de sinistre. Dans ce cas, on aurait donc $E[S_{i,1}]$, la prime à l’année 1 (prime *a priori*);
+
+ii. La moyenne (la valeur espérée) des primes de risque (la prime collective).
+
+------------------------------------------------------------------------
+
+3- **La prime prédictive ou prime bayésienne: $E[S_{i,T+1}|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}]$**
+
+C’est une prime qui correspond à la mise-à-jour de la prime collective en fonction de l’expérience de sinistres passésde l’assuré.
+
+Encore ici, il y a deux manières de calculer la prime prédictive:
+
+i.  En utilisant la prime de risque et la distribution *a posteriori* de $\Theta|s_{i,1},\ldots,s_{i,T}$:
+
+$$\begin{eqnarray*}
+E_{\Theta}[\mu(\Theta)|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}] &=& \int_{\Theta} \mu(\theta) g_{\Theta}(\theta|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}) d\theta
+\end{eqnarray*}$$
+
+ii. En utilisant la distribution prédictive de $S_{i,T+1}|s_{i,1},\ldots,s_{i,T}$:
+
+$$E[S_{i,T+1}|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}] = \int_{S_{i,T+1}} s_{i,T+1}  f_{S_{i,T+1}}(s|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}) ds_{i,T+1}$$
+
+------------------------------------------------------------------------
+
+4- **La prime de crédibilité linéaire**
+
+L’idée de cette prime est de forcer une prime basée sur l’expérience de sinistre à avoir la forme suivante:
+
+$$p_{i,T+1}^{Cred} = \mathsf{Z} \overline{S}_i + (1-\mathsf{Z}) E[\mu(\Theta)],$$
+
+où $\overline{S}_i$ correspond à la moyenne de sinistralité observée de l’assuré, et $\mathsf{Z}$ correspond au facteur de crédibilité.
+
+Dans certains cas, nous sommes capables de montrer que la prime $p^{Cred}$ peut s’exprimer comme la prime prédictive, ce qui implique:
+
+$$E[S_{i,T+1}|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}] = \mathsf{Z} \overline{S}_i + (1-\mathsf{Z}) E[\mu(\Theta)],$$
+
+Dans une telle situation, il serait possible de calculer le facteur de $\mathsf{Z}$ qu’on accorde à l’expérience individuelle pour le calcul de la prime prédictive.
+
+------------------------------------------------------------------------
+
+### Exemple {#sec-exemple}
+
+Si nous reprenons notre premier exemple de bons et mauvais conducteurs, tout en retirant l’indice $i$ pour simplifier la notation et les calculs, nous avions supposé que le portefeuille d’assurance se divisait en $2$ types de conducteurs, avec:
+
+- $\Theta = \{\theta_1 = 0.10, \theta_2 =0.50 \}$;
+- $S_t|\Theta=\theta_j \sim Poisson(\theta_j)$, pour $j \in \{1,2\}$;
+- $\Pr(\Theta = \theta_1) = 0.6$ et $\Pr(\Theta = \theta_2) = 0.4$.
+
+Pour cette nouvelle notation, on peut ainsi calculer les différentes distributions et les différentes primes que nous venons de couvrir.
+
+------------------------------------------------------------------------
+
+i.  La distribution conditionnelle de $S_{t}$:
+
+$$S_t|\Theta=\theta \sim Poisson(\theta_j)$$
+
+------------------------------------------------------------------------
+
+ii. La distribution *a priori* de $\Theta$:
+
+$$\Pr(\Theta = \theta_1) = 0.6, \text{ et } \Pr(\Theta = \theta_2) = 0.4, \text{ pour } \theta_1 = 0.10 \text{ et } \theta_2 =0.50$$
+
+------------------------------------------------------------------------
+
+iii. La distribution marginale de $S_{t}$;
+
+$$\Pr[S_t = k] =  \exp(-\lambda_b) \frac{\lambda_b^k}{k!} p_b +
+\exp(-\lambda_m) \frac{\lambda_m^k}{k!} p_m$$
+
+------------------------------------------------------------------------
+
+iv. La distribution *a posteriori* de $\Theta$, sachant $S_{1}=s_{1}, \ldots,S_{T}=s_{T}$;
+
+$$\begin{align*}
+\Pr[C=b|s_{(1:T)}] &= \frac{\Pr[s_1, \ldots, s_{T}|C = b] \Pr[C=b]}
+{\Pr[s_1, \ldots, s_{T}|C = b] \Pr[C=b] + \Pr[s_1, \ldots, s_{T}|C = m]\Pr[C=m]}\\
+\Pr[C=m|s_{(1:T)}] &= \frac{\Pr[s_1, \ldots, s_{T}|C = m] \Pr[C=m]}
+{\Pr[s_1, \ldots, s_{T}|C = b] \Pr[C=b] + \Pr[s_1, \ldots, s_{T}|C = m]\Pr[C=m]}\\
+&= 1 -\Pr[C=b|s_{(1:T)}]
+\end{align*}$$
+
+------------------------------------------------------------------------
+
+v.  La distribution prédictive de $S_{T+1}$, sachant $S_{1}=s_{1}, \ldots ,S_{T}=s_{T}$.
+
+$$\Pr[S_t = k|s_{(1:T)}] =  \exp(-\lambda_b) \frac{\lambda_b^k}{k!} \Pr[C=b|s_{(1:T)}] +
+\exp(-\lambda_m) \frac{\lambda_m^k}{k!} \Pr[C=m|s_{(1:T)}]$$
+
+------------------------------------------------------------------------
+
+vi. La prime de risque;
+
+$$\mu(\Theta) = E[S_{i,t}|\Theta] = \Theta$$
+
+------------------------------------------------------------------------
+
+vii. La prime collective;
+
+$$E[\mu(\Theta)] = E[\Theta] = 0.10 \times 60\% + 0.5 \times 40\% = 0.26$$
+
+------------------------------------------------------------------------
+
+viii. La prime prédictive au temps $t=T$;
+
+$$E[N_{T+1}|n_{(1:T)}]
+= \frac{\sum_{i \in \{b,m\}} \lambda_i \exp(-T \lambda_i) \lambda_i^{\sum_{t=1}^{T} n_t} p_i}{ \sum_{i \in \{b,m\}} \exp(-T \lambda_i) \lambda_i^{\sum_{t=1}^{T} n_t} p_i}$$
+
+------------------------------------------------------------------------
+
+ix. La prime chargée à un nouvel assuré;
+
+$$E[\mu(\Theta)] = E[\Theta] = 0.10 \times 60\% + 0.5 \times 40\% = 0.26$$
+
+------------------------------------------------------------------------
+
+::: {#exm-z2types}
+Calculez la prime prédictive et le coefficient de crédibilité qu’on accorderait à deux assurés distincts, s’ils ont eu l’expérience de réclamations suivante:
+
+a.  $s_{1}=1,s_{2}=3$
+
+b.  $s_{1}=0,s_{2}=0$
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Avec $\mathsf{Z} = 11.09\%$ et $\mathsf{Z} = 26.15\%$ pour les deux primes de crédibilité calculées dans le dernier exemple, nous pouvons voir que le poids qu’on accorde à l’expérience individuelle change en fonction de l’historique de réclamations. En effet, le poids accordé à l’expérience de sinistres n’est pas le même pour un assuré ayant réclamé $4$ fois en deux ans, comparativement à un assuré n’ayant pas réclamé du tout.
+
+------------------------------------------------------------------------
+
+### Crédibilité bayésienne conjuguée {#sec-credibilite-bayesienne-conjuguee}
+
+Tel qu’indiqué plus tôt, il existe une infinité de profils de risque, et une hétérogénéité $\Theta$ ne prenant que $J$ valeurs possibles n’est probablement pas idéal. Ainsi, on supposera souvent une forme continue pour l’hétérogénéité $\Theta$.
+
+Certaines combinaisons particulières de la distribution conditionnelle $f_S(s|\Theta=\theta)$ et de la distribution *a priori* $f_{\Theta}(\theta)$ conduisent à une prime bayésienne facile à calculer. Dans cette partie du cours, nous allons voir quelques exemples classiques de ce genre de modèles qu’on appelle des **distributions conjuguées**.
+
+Les combinaisons de distributions suivantes seront analysées en détail dans les prochaines pages:
+
+i.  Poisson-gamma
+
+ii. Bernoulli-beta
+
+iii. Exponentiel-gamma
+
+------------------------------------------------------------------------
+
+Avant d’aller plus loin, une petite pratique est nécessaire.
+
+::: {#exm-pratique}
+On suppose que $\Theta \sim gamma(\alpha, \tau)$. Calculez $E[\Theta^x]$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-39}
+Trouvez des identités mathématiques en vous basant sur les densités des lois normale, beta et binomiale.
+:::
+
+------------------------------------------------------------------------
+
+## Poisson-gamma {#sec-poisson-gamma}
+
+Supposons ainsi que nous avons $S_t|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim gamma(\alpha, \tau)$. Nous aurions ainsi la fonction de probabilité et la fonction de densité suivante:
+
+$$\underbrace{\Pr[S_t=s_t|\Theta=\theta] = \frac{\theta^{s_t} e^{-\theta}}{s_t!}}_{\text{Distribution conditionnelle}} \text{ pour } s_t \in \mathbb{N}$$
+
+$$\underbrace{f(\theta) = \frac{\tau^{\alpha}}{\Gamma(\alpha)} \theta^{\alpha - 1} e^{-\tau \theta}}_{\text{Distribution a priori}}, \text{ pour } \theta > 0, \text{ et } \alpha > 0, \tau >0.$$
+
+------------------------------------------------------------------------
+
+::: {#exr-PoissonGammaDist}
+Trouvez les distributions suivantes:
+
+a.  La distribution marginale de $S_{t}$;
+b.  La distribution *a posteriori* de $\Theta$, sachant $S_{1}=s_{1}, \ldots,S_{T}=s_{T}$;
+c.  La distribution prédictive de $S_{T+1}$, sachant $S_{1}=s_{1}, \ldots ,S_{T}=s_{T}$.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-PoissonGammaPrime}
+Trouvez les primes suivantes:
+
+a.  La prime de risque;
+b.  La prime collective;
+c.  La prime prédictive au temps $t=T$;
+d.  La prime chargée à un nouvel assuré;
+e.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#def-unlabeled-div-40}
+Une fonction de densité *a priori* $g_{\Theta}(\theta)$ est dite **conjuguée** à la distribution conditionnelle ($f_S(s|\theta)$) si la densité *a posteriori* correspondante (notée $g_{\Theta}(\theta|s_1,...,s_T)$) est de la même forme que la densité *a priori*. Par *même forme*, on veut signifier que les deux fonction de densités correspondent à la même distribution, où seuls les paramètres sont différents.
+:::
+
+------------------------------------------------------------------------
+
+::: blue2box
+Les résultats obtenus par le modèle Poisson-gamma sont tout-à-fait extraordinaires et permettent plusieurs interprétation de la tarification par expérience. Mais au lieu de regarder toutes les équations obtenues pour ce modèle, il est plus simple de faire quelques exemples pratiques qui permettront de mieux expliquer le modèle.
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-PGTarif}
+On suppose une structure de tarification basée sur le modèle $N_T |\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim gamma(\alpha = 0.6, \tau = 4)$.
+
+Déterminez les différentes primes du modèle, au temps $t=1, \ldots, 7$, si un assuré a eu l’expérience de sinistres suivante:
+
+| Année | Nb. de sin. |
+|:-----:|:-----------:|
+|   1   |      0      |
+|   2   |      1      |
+|   3   |      0      |
+|   4   |      4      |
+|   5   |      0      |
+|   6   |      1      |
+
+Avant de faire les calculs, il faut bien réaliser qu’un assuré paye la prime en début d’année, et subit des sinistres pendant l’année.
+:::
+
+**(Réponse)**
+
+::: graybox
+Nous reprenons la totalité des résultats précédents, alors aucun développement mathématique n’est nécessaire.
+
+i.  Prime de risque : $\mu(\Theta) = \Theta$.
+
+ii. Prime collective et prime *a priori*: $\frac{\alpha}{\tau} = \frac{0.6}{4} = 0.15$.
+
+iii. Prime bayésienne ou prime prédictive: $\frac{\alpha + n_{\bullet}}{\tau + T} = \frac{0.6 + n_{\bullet}}{4 + T}$, avec $n_{\bullet} = \sum_{t=1}^T n_t$;
+
+iv. Facteur de crédibilité $\mathsf{Z} = \frac{T}{\tau + T} = \frac{T}{4 + T}$.
+
+Au lieu de calculer chaque possibilité, passons directement en R.
+:::
+
+------------------------------------------------------------------------
+
+``` r
+an <- (1:7)
+nbsin <- c(0,1,0,4,0,1,0)
+df <- data.frame(an, nbsin)
+alpha <- 0.6
+tau <- 4
+
+df %>%
+  mutate(T=row_number() - 1,
+         n.bullet = cumsum(nbsin)- nbsin,
+         prime.coll = alpha/tau,
+         prime.pred = (alpha + n.bullet)/(tau + T),
+         Z = T/(tau+4),
+         nbsin = ifelse(an==7, NA, nbsin))
+```
+
+``` text
+  an nbsin T n.bullet prime.coll prime.pred     Z
+1  1     0 0        0       0.15  0.1500000 0.000
+2  2     1 1        0       0.15  0.1200000 0.125
+3  3     0 2        1       0.15  0.2666667 0.250
+4  4     4 3        1       0.15  0.2285714 0.375
+5  5     0 4        5       0.15  0.7000000 0.500
+6  6     1 5        5       0.15  0.6222222 0.625
+7  7    NA 6        6       0.15  0.6600000 0.750
+```
+
+------------------------------------------------------------------------
+
+Nous venons de voir que le facteur de crédibilité ne dépend que de $T$ et de $\tau$ car $\mathsf{Z} = \frac{T}{\tau + T} = \frac{T}{4 + T}$. Cela signifie que la proportion de la prime qui dépend uniquement que de l’expérience individuelle d’un assuré peut être facilement analysée.
+
+``` r
+db <- expand.grid(c(0:20), seq(0.5, 4, by=0.5))
+colnames(db) <- c('T', 'tau')
+db$Z <- db$T/(db$tau + db$T)
+
+ggplot() +
+  geom_line(aes(x = T, y = Z, group=factor(tau), 
+                color=factor(tau)), size=1, data=db)+
+  labs(x = "T", y = "Facteur de credibilite (Z)", color="Tau")+
+  ylim(0,1)+
+  theme_bw()    
+```
+
+![](figures/unnamed-chunk-84-1.png){width="672"}
+
+------------------------------------------------------------------------
+
+::: {#exm-VarNB1}
+On suppose encore le modèle $S_t|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim Gamma(\alpha, \tau)$.
+
+Calculez:
+
+a.  $Var[S_t]$;
+
+b.  $Var[S_{T+1}|S_1=s_1,S_2= s_2,...,S_{T}=s_{T}]$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+**Dernières remarques sur la Poisson-gamma**
+
+- Si on connait le paramètre de risque $\Theta$ d’un assuré, tous ses contrats sont poissoniens et **indépendants**;
+
+- Si on pige un assuré au hasard dans le portefeuille, sans connaître son paramètre de risque $\Theta$, son nombre de réclamations annuelles suit une loi une binomiale négative, et les contrats d’un même assuré sont dépendants.
+
+------------------------------------------------------------------------
+
+## Bernoulli-beta {#sec-bernoulli-beta}
+
+Supposons maintenant que nous avons $S_t|\Theta = \theta \sim Bernoulli(\theta)$, avec $\Theta \sim beta(\alpha, \beta)$. Nous aurions ainsi la fonction de probabilité et la fonction de densité suivante:
+
+$$\underbrace{\Pr[S_t=s_t|\Theta=\theta] = \theta^{s_t} (1-\theta)^{1-s_t}}_{\text{Distribution conditionnelle}},  \text{ pour } s_t \in \{0,1\}, \ \ \$$
+
+$$\underbrace{f(\theta) = \frac{\Gamma(\alpha+ \beta)}{\Gamma(\alpha)\Gamma(\beta)} \theta^{\alpha - 1} (1-\theta)^{\beta - 1}}_{\text{Distribution a priori}}, \text{ pour } \theta \in (0,1), \text{ et } \alpha > 0, \beta > 0.$$
+
+------------------------------------------------------------------------
+
+::: {#exr-BernBetaDist}
+Trouvez les distributions suivantes:
+
+a.  La distribution marginale de $S_{t}$;
+b.  La distribution *a posteriori* de $\Theta$, sachant $S_{1}=s_{1}, \ldots,S_{T}=s_{T}$;
+c.  La distribution prédictive de $S_{T+1}$, sachant $S_{1}=s_{1}, \ldots ,S_{T}=s_{T}$.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-BernBetaPrime}
+Trouvez les primes suivantes:
+
+a.  La prime de risque;
+b.  La prime collective;
+c.  La prime prédictive au temps $t=T$;
+d.  La prime chargée à un nouvel assuré;
+e.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Exponentiel-gamma {#sec-exponentiel-gamma}
+
+Un autre couple connu de distributions conjuguées est $S_t|\Theta = \theta \sim Exponentiel(\theta)$, avec $\Theta \sim gamma(\alpha, \tau)$. Nous aurions ainsi la fonction de probabilité et la fonction de densité suivante:
+
+$$\underbrace{f_{S_t}(s_t|\Theta=\theta) = \theta e^{-s_t \theta}}_{\text{Distribution conditionnelle}},  \text{ pour } s_t > 0, \ \ \$$
+
+$$\underbrace{f(\theta) = \frac{\tau^{\alpha}}{\Gamma(\alpha)} \theta^{\alpha - 1} e^{-\tau \theta}}_{\text{Distribution a priori}}, \text{ pour } \theta > 0, \text{ et } \alpha > 1, \tau > 0.$$
+
+------------------------------------------------------------------------
+
+::: {#exr-ExpoGammaDist}
+Montrez que:
+
+a.  La distribution marginale de $S_t$ est $Lomax(\alpha, \tau)$, aussi connue sous le nom de la distribution *Pareto de type II*, dont la fonction de densité de $S_t$ s’exprime comme:
+
+$$f_{S_t}(s_t) = \left(\frac{\tau}{\tau + s_t}\right)^{\alpha} \frac{\alpha}{\tau + s_t}, \text{ pour } s_t > 0 \text{ et } \alpha > 1, \tau > 0.$$
+
+b.  La distribution *a posteriori* de $\Theta|S_1=s_1, \ldots, S_T = s_T$ est une gamma de paramètres $\alpha^* = \alpha + T$ et $\tau^* = \tau + s_{\bullet}$.
+
+c.  La distribution prédictive de $S_{T+1}|S_1=s_1, \ldots, S_T = s_T$ est $Lomax(\alpha^*, \tau^*)$, pour $s_t > 0$ et $\alpha > 1, \tau > 0$.
+:::
+
+**(Exemple à faire à la maison)**
+
+------------------------------------------------------------------------
+
+::: {#exr-ExpoGammaPrime}
+Trouvez les primes suivantes:
+
+a.  La prime de risque;
+b.  La prime collective;
+c.  La prime prédictive au temps $t=T$;
+d.  La prime chargée à un nouvel assuré;
+e.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Poisson-lognormal {#sec-poisson-lognormal}
+
+::: {#exm-unlabeled-div-41}
+Quel serait le problème majeur du modèle $S_t|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim Normal(\mu, \sigma^2)$?
+:::
+
+**Réponse**
+
+::: graybox
+Le support de la loi normale est $\mathbf{R}$, ainsi des valeurs négatives sont possibles. Par contre, le paramètre de moyenne d’une Poisson doit toujours être positif.
+:::
+
+------------------------------------------------------------------------
+
+Pour éviter la possibilité d’avoir des valeurs négatives pour le paramètre de moyenne de la Poisson, on peut transformer la loi normale en loi lognormale.
+
+------------------------------------------------------------------------
+
+Supposons ainsi que nous avons $S_t|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta = \exp(\Omega)$ et $\Omega \sim Normal(\mu, \sigma^2)$. Nous aurions ainsi la fonction de probabilité et la fonction de densité suivante:
+
+$$\underbrace{\Pr[S_t=s_t|\Omega=\omega] = \frac{\exp(\omega)^{s_t} e^{-\exp(\omega)}}{s_t!}}_{\text{Distribution conditionnelle}}
+\text{, pour } s_t \in \mathbb{N}$$
+
+$$\underbrace{f_{\Omega}(\omega) = \frac{1}{\sqrt{2 \pi} \sigma} \exp(-\frac{1}{2}\left(\frac{\omega- \mu}{\sigma}\right)^2)}_{\text{Distribution a priori}}, \text{ pour } \omega \in \mathbf{R}, \mu \in \mathbf{R} \text{ et } \sigma^2 >0.$$
+
+------------------------------------------------------------------------
+
+::: {#exr-PoissonLN}
+Trouvez les éléments suivants:
+
+a.  La distribution marginale de $S_{t}$;
+b.  La distribution *a posteriori* de $\Theta$, sachant $S_{1}=s_{1}, \ldots,S_{T}=s_{T}$;
+c.  La distribution prédictive de $S_{T+1}$, sachant $S_{1}=s_{1}, \ldots ,S_{T}=s_{T}$.
+d.  La prime de risque;
+e.  La prime collective;
+f.  La prime prédictive au temps $t=T$;
+g.  La prime chargée à un nouvel assuré;
+h.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Distributions non-conjuguées {#sec-distributions-non-conjuguees}
+
+Nous avons vu que lorsque la distribution *a priori* a la même forme que la distribution *a posteriori* (seuls les paramètres changent), nous disons que la distribution conditionnelle et la distribution *a priori* sont **conjuguées**.
+
+À l’inverse, on dira que ces distributions seront **non-conjuguées** lorsque la densité *a priori* n’a pas la même forme que la distribution *a posteriori*.
+
+------------------------------------------------------------------------
+
+Quelles sont les raisons rationnelles expliquant le choix des distributions que nous utilisons dans la modélisation? Par exemple, par la *loi des petits nombres*, on peut comprendre d’utiliser la distribution Poisson pour le nombre de réclamations. Mais qu’est-ce qui justifierait l’utilisation d’une distribution gamma pour modéliser l’hétérogénéité? Simplement parce que la gamma est conjuguée à la Poisson?
+
+C’est pourquoi, dans l’univers bayésien, la **très grande majorité** des situations ressemblent à ce que nous venons de voir avec la Poisson-lognormale:
+
+- Il n’est pas possible d’exprimer analytiquement la distribution marginale;
+
+- La forme analytique de la distribution *a posteriori* est inconnue;
+
+- Nous ne pouvons pas dériver facilement la distribution prédictive, ni la prime prédictive;
+
+- Plusieurs approches ont été développées depuis plusieurs décennies pour trouver une solution à ces situations:
+
+  i.  Approximation numérique des intégrales;
+
+  ii. Approches par simulations, entre autres, les simulations Monte Carlo par chaînes de Markov, ou MCMC;
+
+  iii. Approximation par filtres, le plus connu étant le filtre de Kalman.
+
+- En actuariat, une approximation linéaire de la prime prédictive a été développée par un actuaire de l’ETH de Zurich, Hans Bühlmann, en 1967. C’est ce que nous verrons dans un prochain chapitre.
+
+------------------------------------------------------------------------
+
+## Exercices {#sec-exercices-3}
+
+1- On suppose un portefeuille d’assurance où le nombre de réclamations suit une loi Binomiale($n=5$, $q$). On suppose un autre portefeuille d’assurance où $30\%$ des assurés réclament en moyenne 2 fois par année, $40\%$ des assurés réclament en moyenne 1 fois par 3 ans et $30\%$ des assurés ne réclame jamais.
+
+a.  Quelle est la probabilité qu’un assuré pris au hasard réclame 1 fois au cours de la prochaine année ?
+b.  Calculez la prime collective;
+c.  Trouvez la prime au temps $T=5$ si l’assuré a réclamé 2 fois au cours des 4 dernières années.
+
+------------------------------------------------------------------------
+
+2- On suppose un portefeuille d’assurance où le nombre de réclamations suit une loi Binomiale($n=10$, $q$). On suppose un autre portefeuille d’assurance où $10\%$ des assurés réclament en moyenne 2 fois par année, $50\%$ des assurés réclament en moyenne 1 fois par 3 ans et $40\%$ des assurés ne réclame jamais.
+
+a.  Quelle est la probabilité qu’un assuré pris au hasard réclame 1 fois au cours de la prochaine année ?
+b.  Calculez la prime collective;
+c.  Trouvez la prime au temps $T=5$ si l’assuré a réclamé 2 fois au cours des 4 dernières années.
+
+------------------------------------------------------------------------
+
+3- Vous essayez de modéliser la probabilité de gagner des Canadiens de Montréal. Vous êtes incertains de cette probabilité, mais pensez qu’il y a $30\%$ des chances qu’elle soit de $30\%$, $40\%$ des chances qu’elle soit de $60\%$ et $30\%$ des chances qu’elle soit de $90\%$.
+
+a.  Calculez la probabilité que les Canadiens gagnent leurs 10 premiers matchs;
+b.  Comparez le résultat si vous êtes certains que la probabilité de gagner est de $60\%$;
+c.  Sachant que les Canadiens ont perdu leur 5 premiers matchs, quelle est la probabilité que les Canadiens gagnent les 5 suivants?
+
+------------------------------------------------------------------------
+
+4- On suppose que $5\%$ des hommes sont daltoniens et que seulement $0.25\%$ des femmes le sont. Une personne daltonienne est choisie au hasard dans une population qui contient $10\%$ d’hommes et $90\%$ de femmes. Quelle est la probabilité que la personne choisie soit un homme?
+
+------------------------------------------------------------------------
+
+5- On suppose un portefeuille d’assurance où les assurés sont divisés en 3 classes. Le nombre de réclamations de chaque classe suit une loi de Poisson, mais le paramètre de la distributions est différent selon la classe. La classe I a une moyenne de réclamation de $0.5$, la classe II possède un paramètre égal à $0.75$ alors que la probabilité de ne pas réclamer de sinistre en un an pour les assurés de la classe III est de $0.36788$.
+
+a.  Calculez la prime collective;
+b.  Quelle est la probabilité qu’un assuré pris au hasard réclame 1 fois au cours de la prochaine année ?
+c.  Trouvez la prime au temps $T=5$ si l’assuré a réclamé 2 fois au cours des 4 dernières années.
+
+------------------------------------------------------------------------
+
+6- Quatre urnes contiennent des balles rouges ou noires. Tous les tirages sont effectués avec remise. Chaque urne a une probabilité différente d’être choisie, et la proportion de balles noires par urne varie de la façon suivante:
+
+| Type | Prob. d’être choisie | Pct. de balles noires |
+|:----:|:--------------------:|:---------------------:|
+|  I   |         40%          |          5%           |
+|  II  |         30%          |          8%           |
+| III  |         20%          |          13%          |
+|  IV  |         10%          |          18%          |
+
+a.  Une urne est choisie et une balle est pigée dans cette urne. Quelle est la probabilité que cette balle soit noire?
+b.  Si la balle choisie est noire, quelle est la probabilité que l’urne I ait été choisie?
+c.  Si la balle choisie est noire, quelle est la probabilité que l’urne II ait été choisie?
+d.  Si la balle choisie est noire, quelle est la probabilité que la balle suivante dans la même urne soit noire aussi?
+e.  Si la balle choisie est rouge, quelle est la probabilité que la balle suivante dans la même urne soit rouge aussi?
+
+------------------------------------------------------------------------
+
+7- Un portefeuille contient 3 types d’assurés. Un assuré peut avoir aucune ou une seule réclamation par année. Un assuré est choisi au hasard dans le portefeuille. La proportion de chaque type d’assurés, et la probabilité d’avoir une réclamation pour chaque type d’assuré est indiqué dans le tableau suivant.
+
+| Type | Prob. d’être choisi | Prob. accident |
+|:----:|:-------------------:|:--------------:|
+|  A   |         60%         |      20%       |
+|  B   |         25%         |      30%       |
+|  C   |         15%         |      40%       |
+
+a.  Quelle est la fréquence annuelle de réclamations pour tout le portefeuille?
+b.  Si on observe aucune réclamation au cours de la première année, quelle est la probabilité que l’assuré soit du type A?
+c.  Si on observe aucune réclamation au cours de la première année, quelle est la probabilité que l’assuré soit du type B?
+d.  Si on observe aucune réclamation au cours de la première année, quelle est la probabilité que l’assuré soit du type C?
+e.  Si on observe aucune réclamation au cours de la première année, quelle est l’espérance du nombre de réclamations pour l’année suivante?
+f.  Si on observe une réclamation au cours de la première année, quelle est l’espérance du nombre de réclamations pour l’année suivante?
+
+------------------------------------------------------------------------
+
+8- Au baseball, les lanceurs sont divisés en deux groupes, les lanceurs de balles rapides et les lanceurs de *schmouilles*. Afin d’entrer dans le club de Cubs de la Rive-Sud, Dominic et Mathieu doivent frapper au moins 3 coups sûrs sur les 10 lancers qu’ils recevront. Un lanceur pris au hasard lancera à Mathieu et à Dominic. Sachant que Mathieu a frappé 3 coups sûrs, quelle est la probabilité que Dominic fasse partie des Cubs ?
+
+Informations pertinentes:
+
+- Il n’y a que 25% de lanceurs de balles rapides;\
+- Il y a une chance sur 10 de frapper un coup sûr contre un lanceur de balles rapides;\
+- Il y a une chance sur 2 de frapper un coup sûr contre un lanceur de *schmouilles*.
+
+------------------------------------------------------------------------
+
+9- Nous supposons que le nombre de réclamations $N$ dans une période suit une loi de Poisson avec paramètres $\lambda \times \Theta$, où $i=1,2,3$. Ainsi, nous supposons que notre portefeuille d’assurance est composé de 3 types de personnes:
+
+- Les assurés A, formant 30 % du portefeuille ayant un facteur d’hétérogénéité $\theta_1=0.7$;
+- Les assurés B, formant 20 % du portefeuille ayant un facteur d’hétérogénéité $\theta_2=1.1$;
+- Les assurés C, formant 50 % du portefeuille ayant un facteur d’hétérogénéité $\theta_3=1.14$.
+
+avec $\lambda = 0.15$.
+
+a.  Calculez la prime pure donnée à une police prise au hasard (on ne sait pas quel type de personne est sélectionnée);
+b.  Calculez Var($N$) pour une police prise au hasard (on ne sait pas quel type de personne est sélectionnée);
+c.  Exprimez la probabilité qu’une police prise au hasard (on ne sait pas quel type de personne est sélectionnée) donne lieu à 0 sinistre durant une période;
+d.  Si on observe aucune réclamation au cours de la première année, quelle est la probabilité que l’assuré soit du type C?
+e.  Si on observe aucune réclamation au cours des deux premières années, quelle est l’espérance du nombre de réclamations pour l’année suivante?
+f.  Si on observe une réclamation au cours de la première année, quelle est l’espérance du nombre de réclamations pour l’année suivante?
+
+------------------------------------------------------------------------
+
+10- Trois tireurs visent chacun une cible différente. Les trois cibles sont sur une ligne droite. On suppose que les tirs sont distribués selon un loi normale le long de cette droite.
+
+| Tireur | Lieu de la cible | Écart type de l’erreur du tireur |
+|:------:|:----------------:|:--------------------------------:|
+|   I    |        10        |                3                 |
+|   II   |        20        |                5                 |
+|  III   |        30        |                15                |
+
+a.  Un tireur est choisi au hasard. On observe des tirs aux points 10 et 14. Quelle est la probabilité que ce soit le 2e tireur?
+b.  Mêmes observations. Quel est l’estimé Bayésien du prochain tir?
+
+------------------------------------------------------------------------
+
+11- Une population a la probabilité d’avoir un sinistre égale à $\theta$. La probabilité de ne pas avoir un sinistre est égale à $(1-\theta )$. On ne connaît pas la vraie valeur de $\theta$, alors l’actuaire en charge du problème décide qu’il est raisonnable de penser que $\theta$ suit une uniforme \[0,1\].
+
+a.  Quelle est l’espérance du nombre de réclamations d’un nouvel assuré?
+b.  Après deux années, un assuré a deux réclamations. Quelle est son espérance du nombre de réclamations?
+c.  Après trois années, un assuré a trois réclamations. Quelle est son espérance du nombre de réclamations?
+
+------------------------------------------------------------------------
+
+12- Soit le nombre de réclamations annuelles suivant un loi de Poisson de moyenne $\Theta$. Nous ne connaissons pas la distribution *a priori* de $\Theta$. Trois options sont proposées:
+
+i.  $\Theta$ est distribué uniformément sur (0,2)\
+ii. $\Theta$ suit une loi exponenetielle de moyenne 1\
+iii. $P[\Theta = 1] = 1$ et $P[\Theta \not = 1]= 0$
+
+<!-- -->
+
+a.  Nous savons que la probabilité de n’avoir aucun sinistre doit être inférieure à 0.45. Lesquelles de ces options sont des distributions viables de $\theta$ sachant cette condition?
+b.  Supposons que l’actuaire en charge de ce problème n’arrive pas à choisir une distributions *a priori* de $\Theta$. Il décide donc de leur attribuer une probabilité égale d’être choisie. Dans cette situations, quelle est l’espérance du nombre de réclamations?
+
+------------------------------------------------------------------------
+
+13- On suppose que $X|\theta$ suit une loi gamma de paramètres $\alpha = 1.2$, $\tau = \theta$. On fait l’hypothèse que $\Theta$ est distribué selon:
+
+$$\begin{equation*}
+g(\theta) =
+    \begin{cases}
+        \theta/50 & 0 < \theta < 10 \\
+        0 & \text{ailleurs}\\
+    \end{cases},
+\end{equation*}$$
+
+On simule deux valeurs de $X$ et on obtiens $X_1 = 1$ et $X_2=1$. Quelle est la distribution *a posteriori* de $\theta$ ?
+
+------------------------------------------------------------------------
+
+14 -Quatre tireurs tirent sur un ensemble de cibles. Lorsque le tireur I tire, il atteint l’une des cibles R,S,U,V avec la même probabilité. Quand le tireur II tire, il atteint S,T,V,W avec la même probabilité. Lorsque le tireur III, s’exécute, il touche les cibles U,V,X,Y avec la même probabilité alors que pour le tireur IV, ce sont les cibles V,W,Y,Z qui sont équiprobables.
+
+|     |     |     |
+|:---:|:---:|:---:|
+|  R  |  S  |  T  |
+|  U  |  V  |  W  |
+|  X  |  Y  |  Z  |
+
+a.  Un tireur est choisi au hasard et tire deux coups. Quelle est la probabilité d’être sûr à 100% de pouvoir l’identifier?
+b.  Un tireur est choisi au hasard et tire deux coups. Quelle est la probabilité d’être au moins sûr à 49% de pouvoir l’identifier?
+
+------------------------------------------------------------------------
+
+15- Le probabilité d’avoir une réclamation est de $\Theta$. La fonction de densité *a priori* de $\Theta$ est la suivante:\
+$$\pi (\theta ) = (3/2)\sqrt{\theta } , 0 < \theta  < 1$$
+
+a.  Quelle est l’espérance *a priori* de $\Theta$?
+b.  Quelle est l’espérance prédictive sachant qu’il y a eu un sinistre;
+c.  Trouvez la distribution *a posteriori* sachant qu’il y a eu un sinistre;
+d.  Trouvez la probabilité que $\Theta > 0.6$ sachant qu’il y a eu un sinistre.
+
+------------------------------------------------------------------------
+
+16- Soit le modèle Normal/Normal. Ainsi:
+
+- $S_i|\theta \sim Normal(\theta,1)$ ;
+- $\theta \sim Normal(\mu,\sigma^2)$.
+
+Trouvez:
+
+a.  La prime de risque;
+b.  La prime collective;
+c.  La densité *a posteriori* de $\theta$ sachant $S_1=s_1, ..., S_T=s_t$;
+d.  La distribution prédictive de $S_{T+1}$ sachant $S_1=s_1, ..., S_T=s_t$;
+e.  Le coefficient de crédibilité $Z$ de la prime de crédibilité.
+
+------------------------------------------------------------------------
+
+17- La distribution conditionnelle de $S_i$ sachant que $\Theta = \theta$ est binomiale de paramètre $n=2$ et $\theta$, où $\Theta$ est distribuée selon une loi Beta($\alpha = 2, \beta=2$). Quelle est la probabilité que $S_5 = 2$?
+
+------------------------------------------------------------------------
+
+18- Soit le modèle Géométrique/Beta (**Note**: La géométrique est un cas particulier de la binomiale négative avec $r=1$). Ainsi nous avons:
+
+$$\Pr[S_i = s_i|\theta] = \theta (1-\theta)^{s_i}, \ s_i = 0,1,2,...$$
+
+et
+
+$$\theta \sim Beta(\alpha,\beta)$$
+
+Trouvez:
+
+a.  La prime de risque;\
+b.  La prime collective;\
+c.  La densité *a posteriori* de $\theta$ sachant $S_1=s_1, ..., S_T=s_t$;\
+d.  La distribution prédictive de $S_{T+1}$ sachant $S_1=s_1, ..., S_T=s_t$;\
+e.  Le coefficient de crédibilité $Z$.
+
+------------------------------------------------------------------------
+
+19- On suppose un modèle $S_i|\theta \sim Poisson(\theta)$ avec $\theta \sim Gamma(\alpha,\tau)$. Si nous avons:
+
+$$\Pr[S_3=s_3|S_1= 1,S_2= 2] = \binom{6 + s_3}{s_3} (0.9)^7 (0.1)^{s_3},$$
+
+Trouvez la covariance entre $S_1$ et $S_2$.
+
+------------------------------------------------------------------------
+
+20- Pour un certain portefeuille d’assurance, un actuaire utilise le modèle de Bühlmann pour un cas Poisson/Gamma, ou plus précisément $S_i|\theta \sim Poisson(\theta)$ avec $\theta \sim Gamma(\alpha,\tau)$. Après 4 années, $Z$ serait de 0.8. L’actuaire décide alors de changer un peu les hypothèses associées à la variable aléatoire $\Theta$. Il double sa variance tout en préservant son espérance.
+
+a.  Combien d’années faut-il maintenant pour le portefeuille ait une crédibilité de 0.8?
+b.  Si un modèle bayésien était utilisé, combien d’années seraient nécessaires afin que le portefeuille ait une crédibilité de 0.8?
+
+------------------------------------------------------------------------
+
+21- Un assureur suppose que tous les conducteurs peuvent être séparés en deux classes: à risque élevé et à risque contrôlé. Il croît que 75% des conducteurs représentent un risque contrôlé. Il suppose que le montant des sinistres annuels d’un conducteur à risque contrôlé est distribué comme suit:
+
+$$\begin{equation*}
+f(x) =
+    \begin{cases}
+        (10 - x)/50 & 0 < x < 10 \\
+        0 & \text{ailleurs}\\
+    \end{cases},
+\end{equation*}$$
+
+Il suppose que celui des conducteurs à risque élevé suit une loi uniforme sur (0,15). Si un nouvel assuré subit un montant de sinistres de 5 à sa première année, quelle sera le pourcentage d’augmentation ou de diminution de sa prime lors de son premier renouvellement?
+
+------------------------------------------------------------------------
+
+22- Complétez les exemples des notes de cours qui n’ont pas été faits en classe.
+
+------------------------------------------------------------------------

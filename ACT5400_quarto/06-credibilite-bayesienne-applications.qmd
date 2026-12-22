@@ -1,0 +1,421 @@
+# Crédibilité bayésienne - Applications {#sec-credibilite-bayesienne-applications}
+
+Les objectifs du chapitre sont:
+
+- Pouvoir utiliser R pour appliquer les modèles de crédibilité bayésienne
+
+------------------------------------------------------------------------
+
+## Analyse des données {#sec-analyse-des-donnees}
+
+Pour voir de quelle manière on pourrait appliquer certains des modèles bayésiens à des données réelles, on peut utiliser le jeu de données dispoinible sur Moodle, et que nous avons déjà légèrement analysé en introduction du cours.
+
+``` r
+load('Data/dbfictif.Rda')
+```
+
+------------------------------------------------------------------------
+
+Pour rappel, le jeu de données est similaire à ce que vous pourriez trouver dans une compagnie d’assurance IARD. Chaque ligne du jeu de données correspond à un véhicule assuré, et vous pouvez y voir les caractéristiques du véhicule et du conducteur principal, de même que des statistiques sur sa sinistralité. On peut ainsi voir le nombre de sinistres réclamés, et le coût de chaque sinistre.
+
+------------------------------------------------------------------------
+
+## Fréquence de réclamations {#sec-frequence-de-reclamations}
+
+Pour pouvoir appliquer les modèles bayésiens, on ne prend que les polices qui contiennent des contrats annuels ayant une exposition au risque plus grande 0.8.
+
+``` r
+`%notin%` <- Negate(`%in%`)
+remove <- db.fictif[which(db.fictif$expo < 0.8),]
+data <- db.fictif[which(db.fictif$policy_no %notin% unique(remove$policy_no)),]
+```
+
+------------------------------------------------------------------------
+
+Avant d’appliquer certains modèles bayésiens, il pourrait être intéressant de faire une analyse sommaire de la fréquence de réclamation.
+
+``` r
+c(mean(data$nb.sin), var(data$nb.sin), var(data$nb.sin)/mean(data$nb.sin), min(data$nb.sin), max(data$nb.sin))
+```
+
+``` text
+[1] 0.1860964 0.2113058 1.1354641 0.0000000 7.0000000
+```
+
+On peut aussi analyser la distribution du nombre de sinistres.
+
+``` r
+library(janitor)
+```
+
+``` text
+
+Attaching package: 'janitor'
+```
+
+``` text
+The following objects are masked from 'package:stats':
+
+    chisq.test, fisher.test
+```
+
+``` r
+options(scipen = 999)
+data %>%
+  tabyl(nb.sin) %>%
+  adorn_totals()
+```
+
+``` text
+ nb.sin      n        percent
+      0 144067 0.839923276043
+      1  23577 0.137455982836
+      2   3368 0.019635736107
+      3    451 0.002629369651
+      4     55 0.000320654835
+      5      3 0.000017490264
+      6      2 0.000011660176
+      7      1 0.000005830088
+  Total 171524 1.000000000000
+```
+
+------------------------------------------------------------------------
+
+Pour mettre en place le modèle de crédibilité bayésienne, on pourrait débuter par analyser le comportement de chaque véhicule en fonction de son historique de réclamations. Analysons la fréquence de réclamations et regardons le nombre de réclamations moyen:
+
+``` r
+mean(data$nb.sin)
+```
+
+``` text
+[1] 0.1860964
+```
+
+Ainsi, pour la portion fréquence de la prime, on pourrait charger $0.1860964$ par année à tous les assurés. On aurait ainsi un équilibre financier car la somme des primes serait égale à la somme des sinistres.
+
+``` r
+data$prime <- 0.1860964
+c(sum(data$prime), sum(data$nb.sin))
+```
+
+``` text
+[1] 31920 31920
+```
+
+------------------------------------------------------------------------
+
+Maintenant, on pourrait voir si une prime unique à tous les assurés, peu importe leur historique de réclamations, est juste.
+
+``` r
+data <- data %>%
+  arrange(policy_no, veh.num, renewal_date) %>%
+  group_by(policy_no, veh.num) %>%
+  mutate(contract.no = row_number(),
+         past.nbclaim = cumsum(nb.sin)- nb.sin) %>%
+  ungroup()
+```
+
+Le code précédent fait les calculs suivants:
+
+i.  Avec la fonction *arrange()*, il trie le jeu de données selon *policy_no, veh.num* et *renewal_date*;
+
+ii. Avec la fonction *group()*, il groupe toutes les observations ayant les mêmes valeurs de *policy_no, veh.num*;
+
+iii. De cette manière, en utilisant le numéro de la ligne, *row_number()*, on peut déterminer si un véhicule a plus d’un contrat dans la base de données. Plus précisément, on compte le rang de chaque contrat.
+
+iv. Avec la fonction *cumsum()*, on compte le nombre de sinistres cumulatif pour chaque véhicule (ou soustrait *nb.sin* afin de n’avoir que le nombre de sinistres passés)
+
+------------------------------------------------------------------------
+
+Pour mieux voir le calcul précédent, on peut sélectionner un véhicule précis.
+
+``` r
+data %>%
+  filter(policy_no==6007503 & veh.num == 1) %>%
+  select(policy_no, veh.num, renewal_date, nb.sin, contract.no, past.nbclaim)
+```
+
+``` text
+# A tibble: 8 × 6
+  policy_no veh.num renewal_date nb.sin contract.no past.nbclaim
+      <dbl>   <int> <date>        <int>       <int>        <int>
+1   6007503       1 2012-01-03        0           1            0
+2   6007503       1 2013-01-03        0           2            0
+3   6007503       1 2014-01-03        0           3            0
+4   6007503       1 2015-01-03        1           4            0
+5   6007503       1 2016-01-03        0           5            1
+6   6007503       1 2017-01-03        0           6            1
+7   6007503       1 2018-01-03        1           7            1
+8   6007503       1 2019-01-03        0           8            2
+```
+
+On voit ainsi que dans notre jeu de données, le véhicule 2 de la police 6007503 a 8 contrats annuels (se renouvellant à chaque 3 janvier). Un sinistre a été réclamé lors du contrat 4 et du contrat 7. Ainsi, en comptant le nombre de sinistres passés, les contrats 5, 6 et 7 indiquent *past.nbclaim == 1*, alors que le contrat 8 indique *past.nbclaim == 2*.
+
+------------------------------------------------------------------------
+
+En ayant *contrat.no* et *past.nbclaim*, on peut donc vérifier si le nombre de réclamations moyen dépend du nombre de réclamations passées, et si une prime de $0.1860964$ par année à tous les assurés semble équitable.
+
+``` r
+sommaire1 <- data %>%
+  mutate(past.nbclaim = pmin(4, past.nbclaim)) %>%
+  group_by(contract.no, past.nbclaim) %>%
+  summarise(nb = n(),
+            freq = mean(nb.sin), .groups = 'drop') %>%
+  mutate(pct = freq/0.1860964) %>%
+  filter(contract.no < 5) %>%
+  ungroup()
+```
+
+Au lieu d’analyser un tableau de chiffres, on peut simplement illustrer le résultat en utilisant une *heatmap*.
+
+``` r
+ggplot(sommaire1, aes(as.factor(contract.no), as.factor(past.nbclaim), fill= as.numeric(pct))) + 
+  geom_tile()+
+  geom_text(aes(label = paste(sprintf("%0.1f", 100*pct),'%  (', sprintf("%0.0f", nb), ')') ), color = "black", size = 4) +
+  scale_fill_gradient2(low = "green", mid = "gray", midpoint = 1, high = "red")+
+  xlab("No. contrat") + ylab("Nb. réclamations passées")+
+  theme(legend.position = 'none')
+```
+
+![](figures/unnamed-chunk-104-1.png){width="672"}
+
+Il faut bien entendu remarquer que l’exposition totale pour chaque tuile n’est pas la même (chiffre entre parenthèses), et que la majorité des assurés ne réclament pas. Par contre, on peut voir certaines tendances assez nettes:
+
+i.  les assurés réclamant dans le passé ont une fréquence de réclamations supérieure à la prime moyenne;
+ii. les assurés qui ne réclament pas semblent ont une fréquence de réclamations inférieure à la prime moyenne;
+iii. les nouveaux assurés, c’est-à-dire ceux qui n’ont aucune expérience d’assurance, ont une fréquence de réclamations supérieure à la moyenne.
+
+------------------------------------------------------------------------
+
+### Modèle Poisson-gamma {#sec-modele-poisson-gamma}
+
+Comme on l’a vu précédemment, on pourrait donc appliquer un modèle de crédibilité bayésienne afin d’augmenter la prime des assurés qui réclament, et diminuer la prime des assurés qui ne réclament pas.
+
+Supposons ainsi $S_t|\Theta = \theta \sim Poisson(\theta)$, et $\Theta \sim gamma(\alpha, \tau)$, qui semble un modèle idéal dans notre cas. Au chapitre précédent, nous avons vu que:
+
+1- La prime *a priori* d’un assuré est égale à $\frac{\alpha}{\tau}$;
+
+2- La prime prédictive d’un assuré est égale à $\frac{\alpha + s_{\bullet}}{\tau + T}$.
+
+------------------------------------------------------------------------
+
+Le problème pratique des modèles bayésiens est dans l’estimation des paramètres. Il n’est en effet pas si simple ni direct d’estimer adéquatement les paramètres $\alpha$ et $\tau$ pour le modèle Poisson-gamma. La procédure d’estimation de ce type de modèles nécessiterait un cours sur les données longitudinales, ce qui dépasse totalement les objectifs du cours.
+
+Pour poursuivre l’illustration et voir l’utilité de la crédibilité bayésienne en pratique, je vous donne toutefois les valeurs estimées de ces paramètres, soit $\hat{\alpha} = 1.73778$ et $\hat{\tau} = 9.182881$.
+
+``` r
+data <- data %>%
+  mutate(alpha = 1.73778, 
+         tau = 9.182881, 
+         prime.pg = (alpha + past.nbclaim)/(tau + (contract.no-1)))
+c(sum(data$prime.pg), sum(data$nb.sin))
+```
+
+``` text
+[1] 32633.84 31920.00
+```
+
+Sur la totalité du portefeuille, nous n’avons plus un équilibre financier puisque la somme des sinistres n’est plus égale à la somme des primes.
+
+------------------------------------------------------------------------
+
+On peut analyser la prime générée en fonction de l’historique de sinistre
+
+``` r
+sommaire2 <- data %>%
+  group_by(contract.no, past.nbclaim) %>%
+  summarise(nb = n(),
+            freq = mean(nb.sin), 
+            prime = mean(prime.pg), 
+            .groups = 'drop') %>%
+  mutate(pct = freq/prime) %>%
+  filter(contract.no < 5) %>%
+  ungroup()
+
+ggplot(sommaire2, aes(as.factor(contract.no), as.factor(past.nbclaim), fill= as.numeric(prime))) + 
+  geom_tile()+
+  geom_text(aes(label = paste(sprintf("%0.3f", prime), '(', sprintf("%0.0f", nb), ')') ), color = "black", size = 4) +
+  scale_fill_gradient2(low = "green", high = "red")+
+  xlab("No. contrat") + ylab("Nb. réclamations passées")+
+  theme(legend.position = 'none')
+```
+
+![](figures/unnamed-chunk-107-1.png){width="672"}
+
+On peut aussi comparer l’expérience de réclamation avec la prime calculée.
+
+``` r
+sommaire3 <- sommaire2 %>% filter(past.nbclaim <= 4)
+ggplot(sommaire3, aes(as.factor(contract.no), as.factor(past.nbclaim), fill= as.numeric(pct))) + 
+  geom_tile()+
+  geom_text(aes(label = paste(sprintf("%0.1f", 100*pct),'%  (', sprintf("%0.0f", nb), ')') ), color = "black", size = 4) +
+  scale_fill_gradient2(low = "green", mid = "gray", midpoint = 1, high = "red")+
+  xlab("No. contrat") + ylab("Nb. réclamations passées")+
+  theme(legend.position = 'none')
+```
+
+![](figures/unnamed-chunk-108-1.png){width="672"}
+
+Ce n’est pas encore parfait, mais le modèle de prime prédictive bayésien est beaucoup plus équitable qu’une tarification qui ne tiendrait pas compte des réclamations passées.
+
+------------------------------------------------------------------------
+
+## Sévérité des réclamations {#sec-severite-des-reclamations}
+
+Au lieu de modéliser la fréquence de réclamations, on pourrait aussi analyser la sévérité des réclamations avec lmodèle exponentiel-gamma, par exemple.
+
+------------------------------------------------------------------------
+
+On prend encore le jeu de données *dbfictif.Rda*. Nous nous intéressons maintenant à la sévérité des réclamations. Cela signifie que nous ne considérons pas les assurés qui n’ont pas réclamés.
+
+``` r
+db <- db.fictif %>%
+  filter(nb.sin > 0)
+
+nrow(db)
+```
+
+``` text
+[1] 63493
+```
+
+``` r
+sum(db$nb.sin)
+```
+
+``` text
+[1] 73703
+```
+
+Le jeu de données *db* contient $63,493$ observations, pour un total de $73,703$ sinistres. En effet, certains assurés ont plus d’une réclamation par contrat. Il nous faut donc modifier le jeu de données *db* pour qu’il y ait un sinistre par observation (pour avoir l’une des caractéristiques de ce qu’on appelait *tidy data* au premier chapitre).
+
+La fonction *gather* du package *tidyr* crée une nouvelle observation pour chacune des colonnes *Cost1* à *Cost7*. Pour ne pas créer d’observation lorsque les colonnes *Cost2* à *Cost7* sont nulles, un filtre est ajouté.
+
+``` r
+library(tidyr)
+db <- db %>%
+  gather(Rang, Cost, Cost1:Cost7) %>%
+  filter(Cost > 0)
+
+nrow(db)
+```
+
+``` text
+[1] 73703
+```
+
+Le jeu de données *db* contient maintenant $73,703$ observations, soit exactement le nombre de sinistres dans la base de données *dbfictif.Rda* originale.
+
+------------------------------------------------------------------------
+
+Avant d’appliquer un modèle de crédibilité bayésienne, on peut analyser quelques éléments sommaires.
+
+``` r
+library(stats)
+# moyenne
+mean(db$Cost)
+```
+
+``` text
+[1] 6623.502
+```
+
+``` r
+# variance
+var(db$Cost)
+```
+
+``` text
+[1] 894671899
+```
+
+``` r
+#variance comme puissance de la moyenne
+log(var(db$Cost))/log(mean(db$Cost))
+```
+
+``` text
+[1] 2.3427
+```
+
+``` r
+# quantiles
+quantile(db$Cost, probs = seq(0, 1, 0.1),)
+```
+
+``` text
+         0%         10%         20%         30%         40%         50%         60%         70%         80%         90%        100% 
+     50.040     123.014     173.220     251.726     367.260     519.640     748.492    1122.904    2155.160   14875.598 1538270.040
+```
+
+``` r
+# histogramme du log(cost)
+hist(log(db$Cost))
+```
+
+![](figures/unnamed-chunk-111-1.png){width="672"}
+
+------------------------------------------------------------------------
+
+Tout comme on l’avait fait pour les réclamations, une première tarification simple serait d’assigner un coût moyen de $6623.502$ à toutes les réclamations. De cette manière, nous avons au minimum un équilibre financier.
+
+``` r
+db$prime.sev <- mean(db$Cost)
+
+c(sum(db$prime.sev), sum(db$Cost))
+```
+
+``` text
+[1] 488171982 488171982
+```
+
+------------------------------------------------------------------------
+
+Il pourrait être intéressant de voir si la sévérité passée donne de l’information sur la modélisation de la sévérité future.
+
+``` r
+db2 <- db %>%
+  arrange(policy_no, veh.num, Rang) %>%
+  group_by(policy_no, veh.num) %>%
+  mutate(claim.no = row_number(),
+         past.cost = cumsum(Cost)- Cost, 
+         mean.past = ifelse(claim.no >0, past.cost/(claim.no - 1), NA)) %>%
+  ungroup()
+
+claim1 <- db2 %>%
+  filter(claim.no == 1) %>%
+  summarize(sev0 = mean(Cost))
+
+db2 <- db2 %>%
+  filter(claim.no > 1) %>%
+  dplyr::select(mean.past, Cost) %>%
+  mutate(past_group = floor(mean.past/500) * 500) %>%
+  group_by(past_group) %>%
+  summarise(mean.sev = mean(Cost),
+            n_claim = n())
+
+ggplot(db2, aes(x = past_group, y = mean.sev, size = n_claim)) +
+  geom_point(show.legend = FALSE) +
+  geom_hline(yintercept = claim1$sev0, color='red', linetype='dashed')+
+  labs(y = "Sévérité", x = "Moyenne des réclamations passées") +
+  xlim(0, 20000)+ ylim(0, 12000)+
+  theme_bw()
+```
+
+``` text
+Warning: Removed 263 rows containing missing values (`geom_point()`).
+```
+
+![](figures/unnamed-chunk-113-1.png){width="672"}
+
+La ligne rouge représente la sévérité moyenne de premier sinistre, c’est-à-dire une réclamation n’ayant aucun sinistre passé. Les points noirs du graph représentent, quant à eux, la moyenne de la sévérité en fonction de la moyenne de réclamations passées. Des pas de 500\$ ont été utilisés pour discrétiser la moyenne des réclamations passées.
+
+------------------------------------------------------------------------
+
+Les résultats des données sont peu concluants. Pour les petites réclamations, les 6 premiers points pour moins de 3000\$, on semble voir que la sévérité moyenne augmente en fonction de la moyenne des réclamations. Ces trois points qui sont assez gros et qui composent ainsi une proportion importante des sinistres, sont supérieurs à la ligne rouge. Si cette tendant était restée pour les autres points, on aurait pu proposer que le coût des réclamations passées donne une indication de la sévérité future. Par contre, pour une moyenne de réclamations supérieure à 3000\$, aucune tendance claire n’est visible.
+
+------------------------------------------------------------------------
+
+Utiliser des modèles de crédibilité pour modéliser la sévérité des réclamations est souvent difficile car le montant des sinistres passés n’est pas souvent un bon indicateur du coût des sinistres futurs. C’est pourquoi la tarification par expérience se base habituellement sur le nombre de réclamations passées, et non sur les coûts.
+
+Ceci génère des situations où l’augmentation de prime produite après la réclamation d’un sinistre pourrait être plus élevée que le coût de la réclamation. Dans un tel cas, qu’on appelle **soif du bonus** il est peu stratégique pour l’assuré de réclamer ce sinistre.

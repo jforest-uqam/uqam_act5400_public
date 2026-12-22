@@ -1,0 +1,15 @@
+::: {#header}
+# Crédibilité: théorie et applications avec R
+
+*Jean-Philippe Boucher*
+
+*Automne 2023 (version du 04-09-2023)*
+:::
+
+# Préface {#sec-preface .unnumbered}
+
+Ce site contient les notes de cours pour le **ACT5400 - Crédibilité**, un cours obligatoire du baccalauréat en actuariat de l’UQAM. L’objectif de ces notes est de présenter la théorie de la crédibilité tout en utilisant le logiciel R pour mieux comprendre la théorie et pour des applications pratiques.  
+
+![](images/CoverACT5400.png){.centerImage width="300"}
+
+Ces notes de cours ont été écrites en **RMarkdown**, plus particulièrement en **RBookdown**. Les notes de cours de la théorie de la crédibilité, développées depuis 2007, étaient précédemment écrites en TeX. La conversion des notes débute en automne 2022.

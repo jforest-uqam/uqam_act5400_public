@@ -1,0 +1,670 @@
+# Crédibilité de stabilité complète {#sec-credibilite-de-stabilite-complete}
+
+Les objectifs du chapitre:
+
+- Connaitre les critères de stabilité d’ordre ($K,p$);\
+- Connaître les propriétés des modèles à somme composée;\
+- Comprendre le lien entre une variable aléatoire stable et la crédibilité accordée à une observation;\
+- Tarifer correctement un assuré qui a une expérience de sinistres stable;\
+- Pouvoir répliquer les simulations en R.
+
+------------------------------------------------------------------------
+
+## Variable aléatoire stable {#sec-variable-aleatoire-stable}
+
+::: {#prp-unlabeled-div-15}
+Une variable aléatoire $S$ sera qualifiée de **stable** si la probabilité est forte qu’une réalisation de cette variable ne s’éloigne pas plus de sa moyenne qu’une limite fixée arbitrairement.
+:::
+
+------------------------------------------------------------------------
+
+En termes mathématiques, si nous travaillons avec la variable aléatoire $S$, le principe s’exprime comme:
+
+$$\begin{eqnarray}
+\Pr[(1-K) \mu_{S} < S < (1+K) \mu_{S}] &\ge& p 
+\end{eqnarray}$$
+
+où :
+
+- $S$ = Variable aléatoire modélisée (fréquence, sévérité ou charge pure);\
+- $\mu_{S} = E[S]$ = Espérance de la variable aléatoire $S$ (inconnue);\
+- $K$ = Variation autorisée autour de $\mu_{S}$;\
+- $p$ = Probabilité que la variation soit plus forte que plus ou moins $K$.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-16}
+Si $S$ respecte la relation précédente pour $K$ petit (près de 0) et $p$ grand (près de 1), on dira que la variable aléatoire $S$ est **stable** d’ordre ($K,p$).
+:::
+
+::: blue2box
+Cela signifie que si nous tirons au hasard une réalisation $s$ d’une variable aléatoire **stable** d’ordre ($K,p$), il y a une probabilité $p$ que l’observation $s$ soit à plus ou moins $K$% de la moyenne $\mu_S$.
+:::
+
+------------------------------------------------------------------------
+
+### Exemple: Loi uniforme {#sec-exemple-loi-uniforme}
+
+::: {#exm-exunif1}
+On suppose que $S \sim Uniforme(100,a)$. Trouvez la condition sur le paramètre $a$ afin que la variable $S$ respecte le critère de stabilité d’ordre $(K=0.1, p=0.90)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Le résultat de l’exemple signifie que si nous tirons au hasard un nombre $s$ d’une loi Uniforme($100, 125$), nous avons 90% des chances que $s$ soit à plus ou moins 10% de la moyenne $\mu_S = 112.5$, c’est-à-dire entre $101.25$ et $123.75$.
+
+------------------------------------------------------------------------
+
+Vérifions le résultat de l’exemple précédent par simulations.
+
+``` r
+set.seed(42) 
+runif(1, min = 100, max = 125)
+```
+
+``` text
+[1] 122.8702
+```
+
+La valeur obtenue est entre $101.25$ et $123.75$, mais ce n’est qu’une seule réalisation, qu’un seul tirage.
+
+On pourrait refaire l’exercice plusieurs fois et calculer le nombre de fois qu’un nombre aléatoire tiré de la distribution uniforme($a$, $b$) respecte la condition de stabilité énoncée plus tôt.
+
+``` r
+# paramètres de l'uniforme
+a <- 100
+b <- 125
+# moyenne de l'uniforme
+mu <- (a+b)/2 
+# critères de stabilité
+K <- 0.10
+p <- 0.90
+# nb de simulations
+n <- 100000 
+x <- data.frame(runif(n, min = a, max = b))
+
+x %>%
+  mutate(y = ifelse(x > mu*(1-K) & x < mu*(1+K), 1, 0)) %>%
+  summarize(percent = 100*sum(y)/n)
+```
+
+``` text
+  percent
+1  89.882
+```
+
+------------------------------------------------------------------------
+
+Par curiosité, on peut aussi changer les paramètres de l’uniforme pour voir à quel point le critère de stabilité est touché.
+
+``` r
+# paramètres de l'uniforme
+a <- 100
+b <- 150
+# moyenne de l'uniforme
+mu <- (a+b)/2 
+
+x <- data.frame(runif(n, min = a, max = b))
+x %>%
+  mutate(y = ifelse(x > mu*(1-K) & x < mu*(1+K), 1, 0)) %>%
+  summarize(percent = 100*sum(y)/n)
+```
+
+``` text
+  percent
+1  49.872
+```
+
+Les simulations nous confirment ainsi le résultat mathématique que nous avons calculé. Avec une loi uniforme($100, 125$), nous avons 90% des chances que $s$ soit à plus ou moins 10% de la moyenne $\mu_S = 112.5$, mais les chances tombent à environ 50% si nous utilisons une loi uniforme($100, 150$).
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-17}
+Montrez mathématiquement le résultat des dernières simulations en utilisant une loi uniforme(100,150)\$.
+:::
+
+**(Exemple à faire en exercice)**
+
+------------------------------------------------------------------------
+
+### Exemple: Loi normale {#sec-exemple-loi-normale}
+
+::: {#exm-exnorm1}
+On suppose que $S \sim Normal(a,b^2)$. Trouvez la condition sur les paramètres $a$ et $b^2$ pour laquelle la variable aléatoire $S$ respecterait le critère de stabilité d’ordre $(K, p)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+On peut utiliser nos connaissance du *package* **ggplot2** pour dessiner la densité d’une loi normale, et identifier correctement ce que nous cherchons avec les quantiles reliés au critère de stabilité.
+
+``` r
+values <- data.frame(x=seq(-4, 4, by=0.1))
+values$y <- dnorm(values$x)
+
+p <- 0.90
+q <- (1-p)/2
+Q <- qnorm((1-p)/2, lower.tail = FALSE)
+Q2 <- format(round(Q, 3), nsmall = 3)
+  
+dnorm_one_sd <- function(x){
+  norm_one_sd <- dnorm(x)
+  norm_one_sd[x < -Q| x > Q] <- NA
+  return(norm_one_sd)
+}
+
+ggplot() +
+  geom_line(data=values, aes(x = x, y=y), size=1.1)+
+  stat_function(fun = dnorm_one_sd, geom = "area", fill = "red", alpha = 0.3) +
+  geom_text(aes(x=0, y=0.15, label=paste0('p=', scales::percent(p))), size=5, show.legend = FALSE)+
+  geom_text(aes(x=-2, y=0.02,  label=paste0('1-q=', scales::percent(q))), size=3.2, show.legend = FALSE)+
+  geom_text(aes(x=2, y=0.02, label=paste0('1-q=', scales::percent(q))), size=3.2, show.legend = FALSE)+
+  geom_text(aes(x=-Q+0.05, y=-0.015, label=paste0('-Q(q) =', format(round(-Q, 3), nsmall = 3))), show.legend = FALSE)+
+  geom_text(aes(x=Q-0.05, y=-0.015, label=paste0('Q(q) =', format(round(Q, 3), nsmall = 3))), show.legend = FALSE)+  
+  geom_segment(aes(x = Q-0.05, y = 0, xend = Q-0.05, yend = dnorm(Q-0.05))) + 
+  geom_segment(aes(x = -Q+0.05, y = 0, xend = -Q+0.05, yend = dnorm(Q-0.05))) + 
+  geom_point(aes(x = -Q+0.05, y = 0)) + 
+  geom_point(aes(x = Q-0.05, y = 0)) +
+  xlim(c(-4, 4)) +
+  labs(x = "\n x", y = "f(x) \n") +
+  theme_bw()
+```
+
+![](figures/unnamed-chunk-18-1.png){width="672"}
+
+------------------------------------------------------------------------
+
+::: {#exm-exquant1}
+Supposons que $p=0.90$. Trouvez les quantiles $Q(q)$ et $-Q(q)$ d’une loi gaussienne centrée réduite ($Normal(0,1)$).
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exm-exnorm2}
+On suppose que $S \sim Normal(a,b^2)$. Quelle est la condition sur $a$ et $b$ pour que la variable aléatoire $S$ respecte le critère de stabilité d’ordre $(K=0.05, p=0.9)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Cela signifie que si on tirait au hasard une réalisation $s$ d’une loi $Normale(a,b^2)$ satisfaisant
+
+$$\left( \frac{a}{b} \right)^2 \ge 1082,$$
+
+nous serons certains à $90\%$ que $s$ serait située entre $0.95$ et $1.05$ fois la moyenne $a$.
+
+------------------------------------------------------------------------
+
+::: {#exm-exnorm3}
+On suppose que $S \sim Normal(1000,b^2)$. Quelle est la condition sur $b$ pour que la variable aléatoire $S$ respecte le critère de stabilité d’ordre $(K=0.05; p=0.9)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Il est encore une fois possible de vérifier les résultats mathématiques obtenus en passant par la simulation.
+
+``` r
+    # initialisation du générateur de nombres aléatoires
+    set.seed(42) 
+    # paramètres de la loi normale
+    a <- 1000
+    # critères de stabilité
+    K <- 0.05
+    p <- 0.90
+    Qq <- qnorm((1-p)/2, lower.tail = FALSE)
+    borne <- Qq/K
+    (b <- a/borne)
+```
+
+``` text
+[1] 30.39784
+```
+
+``` r
+    # nb de simulations
+    n <- 1000000
+    x <- data.frame(rnorm(n, mean=a, sd=b))
+    x %>%
+      mutate(y = ifelse(x > a*(1-K) & x < a*(1+K), 1, 0)) %>%
+      summarize(percent = 100*sum(y)/n) 
+```
+
+``` text
+  percent
+1 89.9645
+```
+
+Vérifions ce que serait l’impact d’une augmentation de 10% de la valeur de $b$.
+
+``` r
+    x <- data.frame(rnorm(n, mean=a, sd=b*1.1))
+    x %>%
+      mutate(y = ifelse(x > a*(1-K) & x < a*(1+K), 1, 0)) %>%
+      summarize(percent = 100*sum(y)/n) 
+```
+
+``` text
+  percent
+1 86.5496
+```
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-18}
+Montrez mathématiquement le résultat précédent, avec une augmentation de 10% de la valeur de $b$.
+:::
+
+**(Exemple à faire en exercice)**
+
+------------------------------------------------------------------------
+
+## Modèle de somme composée {#sec-modele-de-somme-composee}
+
+::: {#prp-unlabeled-div-19}
+Un modèle de somme composée s’exprime comme :
+
+$$S = X_1 + X_2+...+ X_N = \sum_{i=1}^N X_i$$
+
+où les $X_i$ sont i.i.d. et indépendants de $N$, avec:
+
+- $E[X_1] = \ldots = E[X_N] = E[X] = \mu_x$;
+
+- $Var[X_1] = \ldots = Var[X_N] = Var[X] = \sigma^2_X$.
+
+Par convention, on suppose que $S=0$ si $N=0$.
+:::
+
+------------------------------------------------------------------------
+
+::: blue2box
+La variable aléatoire $S$ provenant d’une somme composée peut représenter deux phénomènes:
+
+1 - L’expérience de sinistre d’un seul assuré, ayant $N$ sinistres dans l’année;
+
+2- L’expérience de sinistre de la totalité du portefeuille d’assurance, où la compagnie d’assurance subit $N$ sinistres dans l’année.
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-evsc}
+Un modèle à somme composée a les moments suivants:
+
+$$\begin{eqnarray*}
+    E[S] &=& E[N]E[X] \\
+    Var[S] &=& E[X]^2 Var[N] + Var[X] E[N]
+\end{eqnarray*}$$
+:::
+
+**(Développements à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exm-expc}
+L’un des cas les plus simples de somme composée survient lorsque $N\sim Poisson(\lambda)$. Ce modèle est appelé **Poisson Composé** et est noté $S \sim PC(\lambda)$.
+
+Avec $S \sim PC(\lambda)$, montrez que les deux premiers moments de $S$ sont:
+
+$$\begin{eqnarray*}
+    E[S] &=& \lambda E[X] \\
+    Var[S] &=& \lambda E[X^2]
+\end{eqnarray*}$$
+:::
+
+**(Exemple à faire en exercice)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-20}
+L’expression de la somme composée précédente couvre plusieurs situations particulières. En effet:
+
+- Dans le cas où $N$ est fixe (déterministe): Cela signifie que le nombre de sinistres est connu. Nous avons $E[N] = n$ et $Var[N] = 0$.
+
+- Dans le cas où tous les $X_i, i=1, \ldots, N$ sont fixes (déterministes): Cela signifie que le coût des sinistres est connu. Nous avons $E[X] = x$ et $Var[X] = 0$.
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-21}
+Calculez $E[S]$ et $Var[S]$ lorsque
+
+- $N$ est fixe;
+
+- Tous les $X_i, i=1, \ldots, N$ sont fixes.
+:::
+
+**(Exemple à faire en exercice)**
+
+------------------------------------------------------------------------
+
+::: {#thm-unlabeled-div-22}
+Notons $X^{(n)} = \sum_{i=1}^n X_i$, la somme des variables aléatoires $X_1, X_2,..., X_n$, i.i.d. de moyenne $\mu_X$ et de variance $\sigma_X^2$. Nous avons alors:
+
+$$\frac{X^{(n)} - n \mu_X}{ \sqrt{n} \sigma_X} \xrightarrow{loi} Normal(0,1)$$
+
+où $\xrightarrow{loi}$ désigne la convergence en loi, laquelle garantit que:
+
+$$\Pr\left(\frac{X^{(n)} - n \mu_X}{ \sqrt{n} \sigma_X} \le x\right) \rightarrow \Phi(x) \text{ quelque soit $x$ lorsque } n \rightarrow \infty$$
+:::
+
+**(Preuve: voir les cours MAT1070 ou ACT2100.)**
+
+------------------------------------------------------------------------
+
+### Stabilité de la charge totale {#sec-stabilite-de-la-charge-totale}
+
+::: {#prp-stabct}
+Si $S \sim PC(\lambda)$, alors la condition de stabilité d’ordre $(K,p)$ pour $S$ représentant la charge totale, est:
+
+$$\lambda_{cc} = \left(\frac{Q(q)}{K}\right)^2 \left[1 + \frac{Var[X]}{E[X]^2} \right]$$
+
+où $\lambda_{cc}$ correspond au seuil de stabilité, si on tient compte de la fréquence $N$ et de la sévérité $X$.
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: blue2box
+Notez l’inégalité dans le développement précédent. La valeur $\lambda_{cc}$ représente la valeur minimale de l’inégalité et la valeur minimale de $\lambda$ pour obtenir une stabilité d’ordre $(K,p)$:
+
+$$\lambda_{cc} = \left(\frac{Q(q)}{K}\right)^2 \left[1 + \frac{Var[X]}{E[X]^2} \right]$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-exsc1}
+On suppose que la variable aléatoire $S$ suit une somme composée, avec $N \sim Poisson(\lambda)$ et $X_i \sim Exponentiel(\beta)$. Trouvez $\lambda_{cc}$ d’ordre $(K = 0.05, p=0.95)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Cela signifie que si on veut s’assurer avec une probabilité de 95% qu’une réalisation $s$ de la variable aléatoire $S$ soit à plus ou moins de 5% autour de la moyenne, la valeur minimale de $\lambda$ est de $3073.167$, peu importe la valeur du paramètre $\beta$ de l’exponentielle! Vérifions le résultat de l’exemple précédent par simulations.
+
+``` r
+# initialisation du générateur de nombres aléatoires
+set.seed(42) 
+
+# critères de stabilité
+K <- 0.05
+p <- 0.95
+
+# paramètres de la Poisson et Exponentielle
+lambda <- 3073.167
+beta <- 1/200
+mu_s <- lambda/beta
+
+# nb de simulations
+n <- 10000
+
+# simulations de Poisson Composé
+dat1 <- data.frame()
+for (count in 1:n){
+    x <- rpois(n = 1, lambda)
+    y <- rexp(n = x, rate=beta) 
+    z <- sum(y)
+    dat1[count,1] <- ifelse(z > mu_s*(1-K) & z < mu_s*(1+K), 1, 0)
+}
+100*sum(dat1)/n
+```
+
+``` text
+[1] 95.2
+```
+
+Pour voir que la moyenne de l’exponentielle n’a pas d’impact, on peut faire varier la valeur de $\beta$.
+
+``` r
+# initialisation du générateur de nombres aléatoires
+set.seed(42) 
+
+# paramètres de l'Exponentielle
+beta <- 1/2
+mu_s <- lambda/beta
+
+# simulations de Poisson Composé
+dat1 <- data.frame()
+for (count in 1:n){
+    x <- rpois(n = 1, lambda)
+    y <- rexp(n = x, rate=beta) 
+    z <- sum(y)
+    dat1[count,1] <- ifelse(z > mu_s*(1-K) & z < mu_s*(1+K), 1, 0)
+}
+100*sum(dat1)/n
+```
+
+``` text
+[1] 95.2
+```
+
+------------------------------------------------------------------------
+
+### Stabilité de la fréquence {#sec-stabilite-de-la-frequence}
+
+En jouant avec les propriétés de la somme composée, il est même possible d’appliquer les critères de stabilité sur une seule composante de $S$, soit la fréquence ou la sévérité.
+
+------------------------------------------------------------------------
+
+::: {#prp-stabfreq}
+La condition de stabilité d’ordre $(K,p)$ pour $S$ sur la composante de la **fréquence** s’exprime comme:
+
+$$\lambda_{0} = \left(\frac{Q(q)}{K}\right)^2$$
+
+où $\lambda_{0}$ correspond au seuil de stabilité, si on tient compte uniquement de la fréquence $N$.
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: blue2box
+Notez encore une fois l’inégalité. La valeur $\lambda_{0}$ est la valeur minimale de $\lambda$ pour respecter le seuil de stabilité d’ordre $(K,p)$:
+
+$$\lambda_{0} = \left(\frac{Q(q)}{K}\right)^2$$
+:::
+
+------------------------------------------------------------------------
+
+### Stabilité de la sévérité {#sec-stabilite-de-la-severite}
+
+::: {#prp-stabsev}
+La condition de stabilité d’ordre $(K,p)$ pour $S$ sur la composante de la *sévérité* s’exprime comme:
+
+$$n_{cc}^S = \lambda_{0} \left[\frac{Var[X]}{E[X]^2} \right]$$
+
+où $n_{cc}^S$ correspond au seuil de stabilité, si on tient compte uniquement de la sévérité des variables $X_i, i=1, \ldots, n$.
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exm-exsev1x}
+On suppose que la variable aléatoire $S$ suit une somme composée, avec $N \sim Poisson(\lambda)$ et $X_i \sim Exponentiel(\beta)$. Trouvez $\lambda_{0}$ et $n_{cc}^S$ d’ordre $(K = 0.05, p=0.95)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-stabsomme}
+Le critère de stabilité pour une somme composée peut s’exprimer comme la somme des critères de la fréquence et de la sévérité:
+
+$$\lambda_{cc} = \lambda_{0} + n_{cc}^S$$
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Crédibilité complète {#sec-credibilite-complete}
+
+Pour la tarification et le calcul de la prime, les actuaires cherchent à obtenir l constante la plus proche de la variable aléatoire $S$, et donc l’espérance $\mu_{S}$. Le problème, en pratique, est que cette valeur est inconnue. En effet, on observe des réalisations d’une variable aléatoire, mais nous n’observons pas l’espérance.
+
+Par contre, les actuaires savent qu’une réalisation $s$ d’une variable aléatoire $S$ stable d’ordre ($K,p$) a une probabilité $p$ d’être à plus ou moins $K$% de la moyenne $\mu_S$. Ainsi, ils utiliseront une observation $s$ comme un estimateur *crédible* d’ordre ($K,p$) de $\mu_{S}$.
+
+------------------------------------------------------------------------
+
+::: blue2box
+Il semblerait que nous sommes dans un **paradoxe**, car seulement deux situations sont possibles:
+
+1- Pour savoir si $S$ est stable d’ordre ($K,p$), nous devons connaître les paramètres et propriétés de la variable aléatoire $S$. En connaissant les paramètres de $S$ d’une loi, nous pouvons calculer directement $\mu_{S}$ et il n’est plus nécessaire de chercher à l’estimer.
+
+2- Si nous ne connaissons pas $\mu_{S}$, ni les paramètres d’une variable aléatoire $S$, il devient impossible de savoir si $S$ est stable d’ordre ($K,p$).
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-23}
+Nous travaillons ave les deux situations suivantes:
+
+1- On suppose que $S \sim Uniforme(100,200)$;
+
+2- On suppose que $S \sim Uniforme(a,b)$.
+
+Proposez une tarification de $S$, i.e. $E[S]=\mu_{S}$.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Astuce pour la somme composée {#sec-astuce-pour-la-somme-composee}
+
+Bien qu’il n’y ait pas de solution au paradoxe pour la loi uniforme, les actuaires ont développé une stratégie pour la situation de la somme composée.
+
+::: blue2box
+Pour la fréquence, la condition de stabilité sur une somme composée $S$ dépend de $\lambda_{0}$ et $\lambda_{cc}$. Les actuaires supposeront que le nombre de sinistres observés $n$ correspondra à $\lambda_{0}$ et $\lambda_{cc}$.
+
+Pour la sévérité, le passage est un peu plus intuitif: le nombre de sinistres observés $n$ correspond à $n_{cc}^S$.
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-24}
+On accorde à l’expérience de sinistre observée $s$ une crédibilité totale (ou complète) d’ordre $(K,p)$ si elle provient d’une variable aléatoire $S$ respectant la relation exprimée par l’équation:
+
+$$\begin{eqnarray*}
+\Pr[(1-K) \mu_{S} < S < (1+K) \mu_{S}] &\ge& p
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-expratique1}
+Les actuaires supposent que la variable aléatoire $S$ modélisant la charge totale de réclamations de Bombardier et celle pour Pangloss Automobile suit une Poisson composée, avec $N \sim Poisson(\lambda)$ et $X_i \sim Exponentiel(\beta)$.
+
+L’historique de sinistre des deux constructeurs, et celui de l’industrie, sont résumés dans le tableau suivant:
+
+|    Cie.    | Charge pure | Nb. de sin. |
+|:----------:|:-----------:|:-----------:|
+| Bombardier |    12.51    |    3,251    |
+|  Pangloss  |    11.49    |     983     |
+| Industrie  |    18.23    |   49,486    |
+
+Pour la charge totale, indiquez si la variable $S$ de la sinistralité de Pangloss Automobile, et celle de Bombardier, sont stables d’ordre $(K = 0.05, p=0.90)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exm-expratique2}
+Pour les deux constructeurs, proposez une tarification de $S$ (trouvez un estimateur de $E[S]=\mu_{S}$).
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+**Attention aux arrondis**: Le calcul du critère de stabilité complète, et de crédibilité complète, indique la valeur minimale de $\lambda$ pour un modèle de la Poisson composée. Si la valeur obtenue par notre calcul indique $\lambda_{cc} = 1082.1$, même s’il est tentant de penser que nombre de sinistres observés $n= 1082$ respecte le critère de crédibilité, et ce n’est pas car $n < \lambda_{cc}$ car $1082 < 1082.1$!
+
+::: blue2box
+Comme le nombre de réclamations est une valeur entière, mais pas nécessairement $\lambda_{cc}, \lambda_{0}$ et $n_{cc}^S$, il ne faut pas arrondir ces 3 dernières valeurs, mais plutôt prendre la fonction **plafond** pour obtenir le nombre minimal de sinistres qui respectent le critère de stabilité.
+:::
+
+## Exercices {#sec-exercices-1}
+
+1- Interprétez la formule suivante:
+
+$$\Pr[(1-K) E[S] < S < (1+K) E[S]] \ge p.$$
+
+------------------------------------------------------------------------
+
+2- Sachant que $S$ obéit à une Normale($\mu$, $\sigma^2$), trouvez la relation entre $\mu$ et $\sigma$ pour avoir une stabilité complète d’ordre:
+
+a.  $(K = 0.04, p = 0.95)$;
+b.  $(K = 0.05, p = 0.90)$;
+c.  $(K = 0.01, p = 0.98)$.
+
+------------------------------------------------------------------------
+
+3- Sachant que $S \sim PC(\lambda)$, trouvez le critère de stabilité complète si:
+
+a.  $X_i = 1$ pour $i=1, \ldots, N$, avec les valeurs $K = 0.05$ et $p = 0.90$;
+b.  $X_i \sim Exponentiel(\tau = 1/2)$ pour $i=1, \ldots, N$, avec les valeurs $K = 0.04$ et $p = 0.95$.
+
+------------------------------------------------------------------------
+
+4- Soit $S$ s’exprimant comme $S = X_1 + X_2+...+X_N$, où $X_1, X_2, ..., X_N$ sont les montants individuels de sinistres et $N$ suit une loi de Poisson. Les seuls montant de sinistres possibles sont d’une valeur de $m$. Calculez le nombre de sinistre espéré minimal afin que $S$ respecte les conditions de stabilité (complète) d’ordre ($K=0.04, p=0.95$).
+
+------------------------------------------------------------------------
+
+5- On suppose un modèle à somme composée. On souhaite que le standard de stabilité pour $S$ soit déterminé de sorte à ce qu’il y ait une probabilité d’au moins 90% que le nombre de réclamations soit à $\pm 5\%$ du nombre de réclamations moyen. La sévérité moyenne est de $500\$$. L’écart-type de la sévérité est de $1000\$$. La fréquence suit une loi de Poisson. Trouvez le nombre minimal de réclamations espéré pour qu’on accorde à une observation $s$ une crédibilité complète.
+
+------------------------------------------------------------------------
+
+6- Pour une variable aléatoire $S$ suivant un modèle de Poisson composé, où le montant de sinistre individuel a une variance de $100$ et une espérance de $5$, calculez le nombre espéré minimal de sinistres pour avoir que $S$ respecte le critère de stabilité d’ordre ($K=0.03, p=0.95$) sur:
+
+a.  Le montant total des sinistres;
+b.  Le nombre de sinistres;
+c.  Le montant des sinistres individuels.
+
+------------------------------------------------------------------------
+
+7- Un actuaire croit qu’il faut un certain nombre de sinistres espérés pour obtenir qu’une observation ait une crédibilité complète pour la charge pure ($S$), mais qu’il en faut $2500$ de moins pour accorder une crédibilité complète de même ordre pour la fréquence. Si le montant d’un sinistre individuel suit une loi de Pareto généralisée de paramètre $\alpha = 4$, combien faudra-t-il de sinistres espérés pour accorder une crédibilité complète (de même ordre) à une observation $s$, mais pour la sévérité?
+
+------------------------------------------------------------------------
+
+8- Le nombre de sinistres nécessaires pour respecter le critère de stabilité complète d’ordre $(k=0.05; p)$ est de $1000$. Calculez le nombre de sinistres nécessaires pour respecter le critère de stabilité complète d’ordre $(K=0,01; p)$.
+
+------------------------------------------------------------------------
+
+9- Dans un modèle Poisson composé, on considère que la distribution est complètement stable d’ordre ($K=0.04, p$) pour la fréquence si le nombre de sinistres observés est supérieur à $1000$. Quel doit être le nombre de sinistres minimal si on veut accorder une crédibilité d’ordre ($K=0.25, p$) à la charge pure observée, si le montant d’un sinistre individuel suit une loi gamma ($\alpha = 2, \tau = 2)$.
+
+------------------------------------------------------------------------
+
+10- On suppose que $S \sim PC(\lambda)$. La fréquence suit une loi de Poisson, alors que la sévérité a la fonction de densité suivante:
+
+$$f(x) = 0.0008(50-x) \ , \ 0 \leq  x \leq  50$$
+
+Trouvez le nombre minimal de polices nécessaires pour accorder à l’expérience observée une crédibilité complète d’ordre $(K=0.04; p=0.95)$.
+
+------------------------------------------------------------------------
+
+11- Une compagnie assure deux groupes d’assurés ayant la même loi de Poisson pour la fréquence de leurs sinistres individuels. Cependant, les individus du groupe $A$ ne peuvent faire que des sinistres de $50\$$ tandis que les individus du groupe $B$ ont des sinistres obéissant à une loi gamma de moyenne $50\$$. On sait qu’un nombre espéré de 1000 sinistres est suffisant pour accorder une crédibilité complète à l’expérience de sinistres du groupe $A$, et que 3000 sinistres sont nécessaires pour accorder une crédibilité complète à l’expérience de sinistres du groupe $B$ (de même ordre $K$ et $p$).
+
+a.  Calculez les paramètres de la loi gamma modélisant la sévérité des réclamations des assurés du groupe $B$.
+b.  Comparativement au groupe $A$, pourquoi le groupe $B$ a-t-il besoin de davantage de sinistres pour qu’on accorde une crédibilité complète à son expérience de sinistres?
+
+------------------------------------------------------------------------
+
+12- On suppose que le nombre de sinistres $N$ suit une distribution de Poisson, que la sévérité des réclamations $X_i, i=1, \ldots, N$ suit une distribution de Pareto de paramètres $\alpha = 3$ et $\lambda=0.05$ et que $S = X_1 + X_2 + ... + X_N$, où les $X_i$ sont i.i.d. et indépendants de $N$.
+
+a.  Pour un assuré quelconque, nous observons $256$ sinistres et nous accordons une crédibilité complète d’ordre $(K; 0.90)$ à son expérience de sinistres. Quelle est la valeur minimale de $K$?
+b.  Comment interprétez-vous la variable $K$?
+
+------------------------------------------------------------------------
+
+13- Complétez les exemples des notes de cours qui n’ont pas été faits en classe.
+
+------------------------------------------------------------------------

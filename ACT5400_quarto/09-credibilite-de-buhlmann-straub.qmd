@@ -1,0 +1,855 @@
+# Crédibilité de Bühlmann-Straub {#sec-credibilite-de-buhlmann-straub}
+
+Les objectifs du chapitre sont:
+
+- Comprendre les limitations du modèle de crédibilité de Bühlmann;
+
+- Comprendre ce qu’est une prime de crédibilité linéaire basée sur une sinistralité normalisée;
+
+- Comprendre comment utiliser l’approximation de Bühlmann-Straub pour un modèle paramétrique;
+
+- Pouvoir tarifer un assuré en utilisant le modèle de Bühlmann-Straub;
+
+- Pouvoir utiliser les estimateurs non-paramétriques du modèle de Bühlmann-Straub, incluant les bases de données non-équilibrée.
+
+------------------------------------------------------------------------
+
+*Packages* à utiliser pour le chapitre
+
+``` r
+library(dplyr)
+library(ggplot2)
+```
+
+------------------------------------------------------------------------
+
+## Variabilité de la variance {#sec-variabilite-de-la-variance}
+
+L’idée de la crédibilité linéaire de Bühlmann était de pouvoir exprimer la prime prédictive des modèles bayésiens sous une forme linéaire, de sorte à avoir:
+
+$$p_{T+1} = \mathsf{Z} \overline{S} + (1-\mathsf{Z}) E[\mu(\Theta)].$$
+
+avec:
+
+$$\mathsf{Z} = \frac{T}{K + T}, \text{ où } K = \frac{\Sigma^2}{M^2} =  \frac{E[\sigma^2(\theta_i)]}{Var[\mu(\Theta)]}$$
+
+------------------------------------------------------------------------
+
+Tous les modèles bayésiens ne peuvent être adéquatement approximés par cette approche car une troisième condition avait aussi été énoncée:
+
+> iii. La variance de la variable aléatoire $S_t|\Theta=\theta$ est constante pour tous $t=1,...,T$.
+
+Comme nous le verrons dans ce chapitre, plusieurs applications pratiques correspondent à cette situation.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-86}
+Supposons que nous évaluons 2 groupes d’assurés en assurance collective:
+
+a.  Le groupe $A$ contient 3 véhicules, et chaque véhicule du groupe est affecté par la même hétérogénéité $\theta_A$;
+
+b.  Le groupe $B$ contient 2 véhicules, affectés par la même hétérogénéité $\theta_B$.
+
+On considère un groupe comme un assuré, et on veut estimer les primes de crédibilité de chaque groupe. Trouvez l’espérance et la variance conditionnelles de chaque groupe.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+L’idée de normaliser et d’introduire un poids, qu’on notera $W_{i,t}$ (pour le $t^e$ contrat de l’assuré $i$), dans le modèle est de pouvoir comparer l’expérience de sinistres de différents assurés afin qu’ils soient du même ordre de grandeur. Dans notre exemple, puisqu’il y avait 3 individus dans le groupe $A$, il est normal de s’attendre à ce qu’il ait plus de réclamations que le groupe B.
+
+En normalisant la variable aléatoire $S_A$ et $S_B$ par le nombre d’individus dans le groupe, nous avons vu que les deux nouvelles variables aléatoires $Y_A$ et $Y_B$ ont maintenant la même prime de risque. Par contre, ils n’ont pas la même variance conditionnelle.
+
+------------------------------------------------------------------------
+
+La crédibilité de Bühlmann proposait une manière d’approximer les modèles de crédibilité bayésienne. Le modèle de Bühlmann-Straub a le même objectif: approximer les modèles de crédibilité bayésienne dans lesquels il y a maintenant une pondération pour chaque observation.
+
+------------------------------------------------------------------------
+
+Plus précisément, dans le modèle de Bühlmann:
+
+- Les sinistralités des contrats annuels de tous les assurés sont comparables;
+
+- Pour un seul assuré, la sinistralité de ses contrats passés ont tous le même poids dans le calcul de la prime future.
+
+Le modèle de Bühlmann-Straub a l’objectif de généraliser ces hypothèses.
+
+------------------------------------------------------------------------
+
+La taille, ou le poids $W$ d’un assuré ou d’une police peut représenter plusieurs éléments:
+
+i.  Le nombre de véhicules assurés, comme pour le dernier exemple;
+
+ii. Le nombre de personnes assurées, comme pour un employeur qui aurait plusieurs employés, ou encore une ferme ayant plusieurs structures à assurer;
+
+iii. La prime *a priori* calculée en fonction des caractéristiques du risque de l’assuré.
+
+------------------------------------------------------------------------
+
+### Hypothèses du modèle {#sec-hypotheses-du-modele}
+
+Plus généralement, nous aurons:
+
+i.  Un portefeuille de $m$ assurés ($i=1,2,...,m$) dont l’expérience a été observée pendant $T$ périodes ($t=1,...,T$);
+
+ii. Les $\Theta$ pour $i=1,\ldots,m$, représentant l’hétérogénéité d’un assuré $i$, sont indépendants et identiquement distribués;
+
+iii. Les variables aléatoires conditionnelles $S_{i,t}|\Theta = \theta$ représentant la sinistralité de l’assuré $i$, au contrat $t$, sont indépendantes pour $t=1,...,T$ et $i=1,\ldots, m$;
+
+iv. Une sinistralité *normalisée* pour le $t^e$ contrat de l’assuré $i$ est introduite. Elle correspond à:
+
+$$Y_{i,t} = \frac{S_{i,t}}{W_{i,t}}$$
+
+------------------------------------------------------------------------
+
+On ne travaillera plus directement avec la sinistralité $S_{i,t}$, mais avec une sinistralité normalisée $Y_{i,t}$, et ce sera cette dernière qui sera crédibilisée.
+
+Nous aurons ainsi:
+
+- $E[Y_{i,t}|\Theta] = \mu(\Theta)$, qui est constante dans le temps et ne dépend pas de $t$. Ceci est causé par la normalisation de la sinistralité. C’est un résultat important dans le modèle car nous avons l’égalité suivante:
+
+$$E[Y_{i,1}|\Theta] = E[Y_{i,2}|\Theta] = \ldots = E[Y_{i,t}|\Theta] = \mu(\Theta)$$
+
+- $Var[Y_{i,t}|\Theta] = \frac{\sigma^2(\Theta)}{W_{i,t}}$. A l’inverse de l’espérance, la variance conditionnelle peut varier dans le temps, et à travers les assurés $i$ tel que nous venons de le voir dans l’exemple précédent. Par contre, $Var[Y_{i,t}|\Theta] \times W_{i,t} = \sigma^2(\Theta)$ sont comparables:
+
+$$Var[Y_{i,1}|\Theta] \times W_{i,1} = Var[Y_{i,2}|\Theta] \times W_{i,2} = \ldots = Var[Y_{i,t}|\Theta] \times W_{i,t} = \sigma^2(\Theta)$$
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-87}
+Reprenons l’exemple précédent des 2 groupes d’assurés en assurance collective.
+
+a.  Vérifiez que $E[Y_{1}|\Theta] = E[Y_{2}|\Theta] = \mu(\Theta)$
+
+b.  Vérifiez que $Var[Y_{1}|\Theta] W_1 = Var[Y_{2}|\Theta] W_2 = \sigma^2(\Theta)$
+:::
+
+**(Exemple à faire à la maison)**
+
+------------------------------------------------------------------------
+
+### Notations {#sec-notations}
+
+Nous utilisons toujours la notation suivante, similaire au modèle de crédibilité de Bühlmann:
+
+$$\begin{eqnarray*}
+\mu &=& E[\mu(\Theta)] = E[E[Y_{i,t}|\Theta]]\\
+\Sigma^2 &=& E[\sigma^2(\Theta)] = W_{i,t} E[Var[Y_{i,t}|\Theta]]\\
+M^2 &=& Var[\mu(\Theta)] = Var[E[Y_{i,t}|\Theta]]
+\end{eqnarray*}$$
+
+Notez encore une fois que nous travaillons sur la variable aléatoire normalisée $Y_{i,t}$ et non sur $S_{i,t}$.
+
+------------------------------------------------------------------------
+
+Pour construire le modèle, nous avons besoin de généraliser la notation de certains termes. Nous avons ainsi:
+
+- $\mathbf{Z}_i$, la crédibilité accordée à l’expérience de l’assuré $i$;
+
+- $W_{i,t}$, le poids accordé à l’assuré $i$ pour sa période d’assurance $t$;
+
+- $S_{i,t}$, la sinistralité de l’assuré $i$ pour sa période d’assurance $t$;
+
+- $W_{i,\bullet} = \sum_{t=1}^T W_{i,t}$, la somme des poids de l’assuré $i$ pour toutes ses périodes d’assurance;\
+
+- $S_{i,\bullet} = \sum_{t=1}^T S_{i,t}$, la somme de la sinistralité de l’assuré $i$ pour toutes ses périodes d’assurance;
+
+- $Y_{i,t} = \tfrac{S_{i,t}}{W_{i,t}}$, la sinistralité **normalisée** de l’assuré $i$ pour sa période d’assurance $t$.
+
+------------------------------------------------------------------------
+
+Pour le portefeuille en entier, nous introduisons aussi de nouvelles variables:
+
+$$\begin{align*}
+\mathbf{Z}_{\bullet} &= \sum_{i=1}^m \mathbf{Z}_i\\
+W_{\bullet,\bullet} &= \sum_{i=1}^m W_{i,\bullet}
+\end{align*}$$
+
+------------------------------------------------------------------------
+
+Le modèle de Bühlmann cherchait à approximer la prime bayésienne de $S_{i,T+1}$ par la forme linéaire
+
+$$p_{i,T+1}^{(S)} = \mathsf{Z} \times \overline{S_{i}} + b$$
+
+en se basant sur l’expérience de sinistre moyenne $\overline{S_{i}}$.
+
+Il ne fait pas de sens de travailler avec $\overline{S_{i}}$ pour le modèle de Bühlmann-Straub car le modèle ne travaille plus directement avec $S_{i,t}$, mais plutôt avec une sinistralité normalisée $Y_{i,t}$.
+
+------------------------------------------------------------------------
+
+Nous noterons ainsi la sinistralité moyenne **pondérée** comme:
+
+$$Y_{i,W} = \frac{S_{i,\bullet}}{W_{i,\bullet}}
+= \frac{\sum_{t=1}^T S_{i,t}}{W_{i,\bullet}} = \frac{\sum_{t=1}^T W_{i,t} Y_{i,t}}{W_{i,\bullet}}
+= \sum_{t=1}^T \frac{W_{i,t}}{W_{i,\bullet}}Y_{i,t}$$
+
+Nous noterons la sinistralité moyenne du portefeuille comme:
+
+$$Y_{W,W} = \frac{\sum_{i=1}^m \sum_{t=1}^T S_{i,t}}{\sum_{i=1}^m W_{i,\bullet}}
+= \frac{\sum_{i=1}^m \sum_{t=1}^T W_{i,t} Y_{i,t}}{W_{\bullet,\bullet}}
+= \sum_{i=1}^m \sum_{t=1}^T \frac{W_{i,t}}{W_{\bullet,\bullet}}Y_{i,t}
+= \sum_{i=1}^m \frac{W_{i,\bullet}}{W_{\bullet,\bullet}}Y_{i,W}$$
+
+------------------------------------------------------------------------
+
+La forme de la prime de crédibilité de Bühlmann-Straub est ainsi:
+
+$$p_{i,T+1}^{(Y)} = \mathsf{Z}_i \times Y_{i,W} + b_i.$$
+
+------------------------------------------------------------------------
+
+La prédiction linéaire est ainsi faite sur la sinistralité normalisée. Ainsi, pour résumer un élément important:
+
+- **Le modèle de crédibilité de Bühlmann**: la valeur $p_{i,T+1}^{(S)}$ cherche à approximer la sinistralité $S$,
+
+- **Le modèle de crédibilité de Bühlmann-Straub**: la valeur $p_{i,T+1}^{(Y)}$ cherche à approximer la sinistralité normalisée $Y$.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-88}
+Les paramètres $\mathsf{Z_i}$ et $b_i$ qui minimisent la fonction $E[(p_{i, T+1}^{(Y)} - Y_{i, T+1})^2]$ sont:
+
+$$\begin{eqnarray*}
+\mathsf{Z}_i &=& \frac{Cov[Y_{i,W}, Y_{i, T+1}]}{Var[Y_{i,W}]}, \ \text{ et } \ b = (1-\mathsf{Z}_i) \mu
+\end{eqnarray*}$$
+
+et la prime $p_{i,T+1}$ s’exprime comme:
+
+$$p_{i,T+1}^{(Y)} = \mathsf{Z}_i \times Y_{i,W} + (1-\mathsf{Z}_i) \mu$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-89}
+Puisque $p_{i,T+1}^{(Y)}$ approxime la sinistralité future normalisée, l’approximation de la sinistralité future $S_{i,T+1}$ du modèle de Bühlmann-Straub, notée $p_{i,T+1}^{(S)}$, correspond à la prime de crédibilité normalisée multipliée par le poids de l’assuré $i$ au temps $T+1$:
+
+$$p_{i,T+1}^{(S)} = p_{i,T+1}^{(Y)} \times W_{i,T+1}$$
+:::
+
+------------------------------------------------------------------------
+
+### Paramètres de structure {#sec-parametres-de-structure-1}
+
+::: {#prp-unlabeled-div-90}
+La covariance entre la moyenne pondérée de la sinistralité normalisée et la prime de risque s’exprime comme:
+
+$$Cov[Y_{i,W}, Y_{i, T+1}] = Var\left[\mu(\Theta) \right] = M^2$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-91}
+La variance de la moyenne pondérée de la sinistralité normalisée s’exprime comme:
+
+$$Var[Y_{i,W}] = \frac{1}{W_{i \bullet}} \Sigma^2 + M^2$$
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-92}
+Le facteur de crédibilité pour la $i^e$ police est:
+
+$$\begin{eqnarray*}
+\mathbf{Z}_i &=& \frac{Cov[Y_{i,W}, \mu(\Theta)]}{Var[Y_{i,W}]}\\
+&=& \frac{M^2}{\frac{1}{W_{i \bullet}} \Sigma^2 + M^2} \\
+&=& \frac{W_{i \bullet}}{W_{i \bullet} + K} \text{ où } K = \frac{\Sigma^2}{M^2}
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-93}
+Le modèle de Bühlmann-Straub est équivalent au modèle de Bühlmann si $W_{i,t} =1$ pour tous les contrats $t$ de tous les assurés $i$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Étant donné que l’approche de Bühlmann-Straub n’est qu’une généralisation de la crédibilité de Bühlmann, plusieurs des analyses que nous avons déjà faites tiennent encore. Par exemple, l’analyse du coefficient de crédibilité, en fonction de $\Sigma^2$ et $M^2$ est la même. Par contre, au lieu d’analyser le comportement du coefficient $\mathbf{Z}$ en fonction de $T$ comme dans le modèle de Bühlmann, on l’analysera en fonction de $W_{\bullet}$.
+
+------------------------------------------------------------------------
+
+::: {#exm-ex1Buhl}
+On suppose que le coût total des réclamations annuelles d’un groupe pour son contrat $t$ suit une loi normale de moyenne $n_t \times \Theta$ et de variance $n_t \times 15,000^2$, où $n_t$ est le nombre de véhicules dans le groupe. Formellement, nous avons ainsi :
+
+$$S_{t} |\Theta = \theta \sim Normal(n_t \times \theta, n_t \times 15,000^2).$$
+
+Les actuaires pensent qu’il existe 3 types d’assurés dans le portefeuille:
+
+$$\begin{eqnarray*}
+\Pr(\Theta = \theta) =
+    \begin{cases}
+        0.2, \ \text{pour } \theta=750\\
+        0.3, \ \text{pour } \theta=1250\\
+        0.5, \ \text{pour } \theta=1800\\
+    \end{cases},
+\end{eqnarray*}$$
+
+Un assuré a été observé pendant 3 contrats annuels, et cherche à s’assurer pour une 4e année. Les sinistres réclamés et le nombre de véhicules $n_t$ pour les années $t=1,2,3,4$ sont:
+
+| Année ($t$) | $n_t$ | $s_t$ |
+|:---------------------------:|:-------------------:|:-------------------:|
+|     $1$     | $100$ | $120,000$ |
+|     $2$     | $120$ | $93,000$ |
+|     $3$     | $75$ | $99,000$ |
+|     $4$     | $120$ |          ?          |
+
+A l’aide de l’approche de Bühlmann-Straub, répondez aux questions suivantes:
+
+a.  Calculez la prime *a priori* de ce groupe au temps $t=4$;
+b.  Calculez la valeur du coefficient $\mathsf{Z}$ au temps $T=4$;
+c.  Trouvez la prime de crédibilité du modèle de Bühlmann-Straub pour l’année 4;
+d.  Comparez les résultats obtenus avec un calcul bayésien.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Estimateurs des paramètres de structures {#sec-estimateurs-des-parametres-de-structures}
+
+::: {#prp-unlabeled-div-94}
+Les estimateurs suivants de $\mu, \Sigma^2$ et $M^2$ sont sans biais:
+
+$$\begin{eqnarray*}
+\hat{\mu} &=& \sum_i^m \frac{W_{i, \bullet}}{W_{\bullet, \bullet}} Y_{i, W} = Y_{W, W}   \\
+\widehat{\Sigma^2} &=& \frac{1}{m (T-1)} \sum_{i=1}^{m} \sum_{t=1}^{T} W_{i,t}(Y_{i,t} - Y_{i,W})^2 \\
+\widehat{M^2} &=&
+\frac{W_{\bullet, \bullet}}{W_{\bullet, \bullet}^2 - \sum_i^m W_{i, \bullet}^2}
+\left(
+\sum_{i=1}^{m} W_{i, \bullet} (Y_{i, W} - Y_{W,W})^2 - (m-1) \widehat{\Sigma^2}
+\right)
+\end{eqnarray*}$$
+:::
+
+**Solution**
+
+La preuve se fait facilement en suivant les mêmes étapes que pour le modèle de Bühlmann.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-95}
+Calculez les primes de crédibilité pour la 4e année des deux groupes dont l’expérience est décrite dans le tableau suivant:
+
+| Groupe |       Statistique        |  An 1  |  An 2  |  An 3  | An 4 |
+|:------:|:------------------------:|:------:|:------:|:------:|:----:|
+|   1    | Montant des réclamations |  8000  | 11,000 | 15,000 |  .   |
+|        |     Taille du groupe     |   40   |   50   |   70   |  75  |
+|   2    | Montant des réclamations | 20,000 | 24,000 | 19,000 |  .   |
+|        |     Taille du groupe     |  100   |  120   |  115   |  95  |
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+#### Base de données non-équilibrée {#sec-base-de-donnees-non-equilibree}
+
+Dans le chapitre sur le modèle de Bühlmann, nous avions vu qu’une **base de données équilibrée** correspondait à la situation où tous les assurés $i=1,\ldots,m$ sont observés pendant le même nombre de contrats. Dans la table ci-dessous, on observait tous les $m$ assurés pendant $T$ contrats.
+
+| Assuré | Contrat 1 | Contrat 2 | … | Contrat T |
+|:--:|:--:|:--:|:--:|:--:|
+| 1 | $s_{1,1}$ | $s_{1,2}$ | … | $s_{1,T}$ |
+| 2 | $s_{2,1}$ | $s_{2,2}$ | … | $s_{2,T}$ |
+| … | … | … | … | … |
+| $m$ | $s_{m,1}$ | $s_{m,2}$ | … | $s_{m,T}$ |
+
+En pratique, les données des assureurs ne sont pas équilibrées.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-96}
+Dans le cas de données non-équilibrées, les estimateurs $\hat{\mu}$ et $\widehat{M^2}$ restent les mêmes, mais l’estimateur de $\sigma^2$ s’exprime comme:
+
+$$\widehat{\Sigma^2} = \frac{1}{\sum_{i=1}^{m} (T_i - 1)} \sum_{i=1}^{m} \sum_{t=1}^{T} W_{i,t}(Y_{i,t} - Y_{i, W})^2$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-97}
+Calculez les primes de crédibilité pour l’année $2016$ des deux flottes de véhicules suivantes, dont l’expérience est décrite ici:
+
+| Flotte |     Statistique     | 2015 | 2014 | 2013 | 2012 |
+|:------:|:-------------------:|:----:|:----:|:----:|:----:|
+|   1    | Nombre de sinistres |  3   |  2   |  2   |  0   |
+|        | Nombre de véhicules |  2   |  2   |  2   |  1   |
+|   2    | Nombre de sinistres |  2   |  1   |  0   |  .   |
+|        | Nombre de véhicules |  4   |  3   |  2   |  .   |
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Tarification et segmentation des risques {#sec-tarification-et-segmentation-des-risques}
+
+Ce qui est particulièrement intéressant de la crédibilité de Bühlmann-Straub est qu’elle peut être utilisée dans les modèles de tarification qui segmentent les risques.
+
+------------------------------------------------------------------------
+
+### Rappel {#sec-rappel}
+
+L’une des grandes caractéristiques de l’assurance est que tous les individus ne sont pas égaux devant le risque. Certains assurés sont en effet plus *dangereux* que d’autres. Ainsi, au-delà de déterminer le juste prix du risque à chaque assuré, la segmentation des risques implique aussi ce qui est désormais appelé **la guerre de l’antisélection**.
+
+------------------------------------------------------------------------
+
+::: {#exm-segm}
+Supposons un cas simple d’une assurance pour vol pour de baggages, où nous supposons les éléments suivants:
+
+- Nous travaillons avec deux types d’assurés $A$ et $B$;
+- Nous avons le même nombre d’assurés de chaque type: $n_A = n_B$;
+- Les distributions de perte suivantes:
+
+$$\begin{equation*}
+S_A =
+    \begin{cases}
+        0 & \text{avec probabilité de } 90 \%\\
+        250 & \text{avec probabilité de } 10 \%\\
+    \end{cases},
+\end{equation*}$$
+
+$$\begin{equation*}
+S_B =
+    \begin{cases}
+        0 & \text{avec probabilité de } 80 \%\\
+        250 & \text{avec probabilité de } 20 \%\\
+    \end{cases},
+\end{equation*}$$
+
+Calculez la prime pure pour le cas où:
+
+a.  L’actuaire est au courant des différences entre les risques;
+b.  L’actuaire n’est pas au courant des différences entre les risques.
+:::
+
+**Solution**
+
+::: graybox
+Nous pouvons faire quelues observations:
+
+i.  Le portefeuille est composé de $n_A + n_B$ individus;
+ii. Les risques ne sont donc pas identiquement distribués.
+
+Deux situations sont à analyser:
+
+1- L’actuaire est au courant de la différence entre les deux groupes. Ainsi, la prime pour chacun des groupes est:
+
+$$\begin{eqnarray*}
+\text{Prime nette}_A = E[S_A] &=& 25 \\
+\text{Prime nette}_B = E[S_B] &=& 50  
+\end{eqnarray*}$$
+
+2- L’actuaire n’est pas au courant de la différence entre les deux groupes. Ainsi, pour lui, tous les assurés sont similaires. Il propose donc la même prime aux deux groupes d’assurés. Plus précisément, il voit la sinistralité de son portefeuille comme:
+
+$$\begin{equation*}
+S_{AB} =
+    \begin{cases}
+        0 & \text{avec probabilité de } 85 \%\\
+        250 & \text{avec probabilité de } 15 \%\\
+    \end{cases},
+\end{equation*}$$
+
+Ainsi, la prime calculée est:
+
+$$\begin{eqnarray*}
+\text{Prime nette}_{AB} = E[S_{AB}] = 37.50
+\end{eqnarray*}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-segm2}
+Pour la compagnie d’assurance \# 2 du deuxième actuaire, quelles seront les conséquences de l’hétérogénéité de ce portefeuille si une autre compagnie d’assurance, la compagnie \# 1 du premier actuaire, arrive dans le marché et tarifie correctement selon le groupe?
+:::
+
+**Solution**
+
+::: graybox
+Si on suppose que le comportement des assurés ne se base que sur le montant de la prime, en excluant toutes les autres considérations de service à la clientèle, les assurés iront toujours vers l’assureur offrant la prime la plus basse:
+
+- Les membres du groupe A iront s’assurer dans la compagnie d’assurance \# 1 car la prime proposée est de $25$, au lieu de $37.50$.
+- Les membres du groupe B resteront dans l’assureur \# 2 car la prime qu’ils ont est de $37.50$, au lieu d’une prime de $50$ proposée par l’assureur \# 1.
+
+En conséquence, l’assureur #1 attirera tous les membres du groupe B, et l’assureur #2 aura tous les assurés du groupe A.
+
+L’assureur #2 ne tarifie pas selon le risque réel, et aura des pertes de:
+
+$$\begin{eqnarray*}
+\text{perte} &=& \text{sinistres à payer} - \text{primes à recevoir}\\
+&=& n_B \times 50 - n_B \times 37.50 \\
+&=& n_B \times 12.50
+\end{eqnarray*}$$
+
+L’assureur #1, quant à lui, tarifie selon le risque réel car la prime offerte aux assurés du groupe A correspond à la perte moyenne des membres de ce groupe, soit $25$.
+
+En conclusion:
+
+- Les résultats technique de la seconde compagnie seront équilibrés;
+- La première compagnie subira de fortes pertes.
+:::
+
+------------------------------------------------------------------------
+
+Dès qu’un assureur introduit une nouvelle variable efficace et pertinente dans sa tarification, les compétiteurs n’utilisant pas cette nouvelle variable vont nécessairement subir des pertes. Nous constatons ainsi ce que nous appelons une **spirale de segmentation**.
+
+------------------------------------------------------------------------
+
+Les modèles de tarification avancés incluent des covariables afin de tarifier en fonction des caractéristiques de l’assuré. Dans le cours ACT2060, des modèles de biais minimums ont été introduits. Dans des cours plus avancés ou même à la maitrise, des approches de type GLM (*Generalized Linear Models*) ou GLMM (*Generalized Linear Mixed Models*) sont utilisés.
+
+Dans ces situations, des **relativités** sont intégrées dans la structure de tarification de l’assureur.
+
+------------------------------------------------------------------------
+
+::: {#exm-relati1}
+On suppose qu’une compagnie d’assurance segmente son portefeuille en se basant sur 3 caractéristiques du risque, soit l’âge de l’assuré, le sexe de l’assuré et son territoire. En utilisant un modèle de tarification basé sur la théorie des GLM, la prime de base générée est de $500\$$, et les relativités obtenues sont:
+
+$$\begin{align*}
+r_{sexe} &=
+    \begin{cases}
+        1.00  & \text{si l'assuré est un homme }\\
+        1.50  & \text{sinon} \\
+    \end{cases}\\
+r_{age} &=
+    \begin{cases}
+        2.00  & \text{si l'assuré a moins de 30 ans }\\
+        1.20  & \text{si l'assuré a entre 30 et 45 ans }\\
+        1.00  & \text{sinon} \\
+    \end{cases}\\
+r_{terr} &=
+    \begin{cases}
+        1.60  & \text{si l'assuré vit dans la région de Montréal }\\
+        1.10  & \text{si l'assuré vit dans la région de Québec }\\
+        0.75  & \text{si l'assuré vit en Gaspésie }\\
+        1.00  & \text{sinon} \\
+    \end{cases}
+\end{align*}$$
+
+Calculez les différentes primes possibles en fonction des caractéristiques de l’assuré.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Le dernier exemple utilisait 3 variables de segmentation actuellement utilisées en tarification, mais fortement susceptibles d’être interdites en assurance dans les prochaines années.
+
+------------------------------------------------------------------------
+
+Les deux derniers modèles de crédibilité que nous avons vus, soit la crédibilité bayésienne de base, et le modèle de crédibilité de Bühlmann, ne sont pas tout-à-fait adaptés à l’utilisation de variables de segmentation. Il faut généraliser ces deux approches.
+
+------------------------------------------------------------------------
+
+Au lieu de supposer que le profil de risque inconnu d’un assuré, habituellement modélisé par la variable aléatoire $\Theta$, corresponde au paramètre de la distribution conditionnelle, on pourrait utiliser $\Theta$ comme un bruit autour du paramètre.
+
+------------------------------------------------------------------------
+
+### Poisson-gamma {#sec-poisson-gamma-1}
+
+Supposons maintenant que nous avons $S_t|\Theta = \theta \sim Poisson(\lambda_t \theta)$, avec $\Theta \sim gamma(\alpha, \tau)$. Nous aurions ainsi la fonction de probabilité et la fonction de densité suivante:
+
+$$\underbrace{\Pr[S_t=s_t|\Theta=\theta] = \frac{(\lambda_t \theta)^{s_t} e^{-\lambda_t \theta}}{s_t!}}_{\text{Distribution conditionnelle}} \text{ pour } s_t \in \mathbb{N}$$
+
+$$\underbrace{f(\theta) = \frac{\tau^{\alpha}}{\Gamma(\alpha)} \theta^{\alpha - 1} e^{-\tau \theta}}_{\text{Distribution a priori}}, \text{ pour } \theta > 0, \text{ et } \alpha > 0, \tau >0.$$
+
+Ce modèle est différent de celui que nous avions étudié au chapitre sur la crédibilité bayésienne. Ce n’est pas le paramètre $\lambda_t$ qui est aléatoire, mais un facteur multiplicatif $\Theta$.
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-98}
+Calculez la prime de risque et la prime collective de ce modèle.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+Puisque nous supposons maintenant que l’hétérogénéité $\Theta$ est un bruit autour de la moyenne $\lambda_t$, mais aussi pour des raisons computationnelles que nous ne couvrirons pas dans ce cours, nous paramétriserons la distribution de $\Theta$ de manière à ce que $E[\Theta] = 1$.
+
+Ainsi, le modèle Poisson-gamma s’exprime plutôt comme $S_t|\Theta = \theta \sim Poisson(\lambda_t \theta)$, avec $\Theta \sim gamma(\alpha, \alpha)$:
+
+$$\begin{align*}
+{\Pr[S_t=s_t|\Theta=\theta] = \frac{(\lambda_t \theta)^{s_t} e^{-\lambda_t \theta}}{s_t!}} \text{ pour } s_t \in \mathbb{N}\\
+{f(\theta) = \frac{\alpha^{\alpha}}{\Gamma(\alpha)} \theta^{\alpha - 1} e^{-\alpha \theta}}, \text{ pour } \theta > 0, \text{ et } \alpha > 0, \tau >0.
+\end{align*}$$
+
+------------------------------------------------------------------------
+
+::: {#exr-evarnb2}
+Calculez $E[N_t]$ et $Var[N_t]$ pour ce modèle.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+La variable aléatoire $\Theta$ modélise le niveau de risque inconnu. Puisque $E[\Theta] = 1$, on peut voir qu’un assuré ayant un $\theta < 1$ réclamera moins que la moyenne du portefeuille, alors qu’un assuré ayant un $\theta > 1$ est un assuré qui réclamera davantage.
+
+Une manière intuitive de comprendre cette forme d’hétérogénéité est d’y voir un paramètre englobant toutes les caractéristiques de l’assuré qui ne sont pas prises en compte dans la classification:
+
+- parce qu’il n’est pas permis de les utiliser: âge, sexe, religion, territoire, etc.
+
+- parce qu’il est impossible de les mesurer: maturité, qualité des réflexes, aggressivité ou colère au volant ou propension à prendre de l’alcool en conduisant pour l’assurance automobile, etc.
+
+------------------------------------------------------------------------
+
+::: {#exr-NB2}
+Pour le modèle $S_t|\Theta = \theta \sim Poisson(\lambda_t \theta)$, avec $\Theta \sim gamma(\alpha, \alpha)$, trouvez les distributions et les primes suivantes:
+
+a.  La distribution marginale de $S_{t}$;
+b.  La distribution *a posteriori* de $\Theta$, sachant $S_{1}=s_{1}, \ldots,S_{T}=s_{T}$;
+c.  La distribution prédictive de $S_{T+1}$, sachant $S_{1}=s_{1}, \ldots ,S_{T}=s_{T}$.
+d.  La prime de risque;
+e.  La prime collective;
+f.  La prime prédictive au temps $t=T$.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+Nous pouvons faire quelques observations sur ce nouveau modèle de tarification:
+
+- Un nouvel assuré est tarifé à une prime $\lambda_t$, qui inclut des composantes de segmentation;
+
+- La prime prédictive est basée sur le nombre de réclamations passés, mais aussi sur les valeurs de $\lambda_t$ passées;
+
+- Un assuré aura une augmentation de prime si $\sum_{t=1}^T s_t > \sum_{t=1}^T \lambda_t$, c’est-à-dire s’il réclame davantage de sinistres que ce à quoi l’assureur s’attendait;
+
+- Il n’y a pas de pondération temporelle des sinistres: un sinistre réclamé il y a 10 ans a autant de poids dans le calcul de la prime future qu’un sinistre réclamé l’an passé.
+
+------------------------------------------------------------------------
+
+En assurance non-vie, ce dernier modèle Poisson-gamma est très proche de ce qui est réellement utilisé en pratique. Par contre, comme nous l’avons vu dans le cours ACT2060, le passage entre le calcul d’une prime théorique (ici la prime pure) à la prime commerciale implique de nombreuses autres transformations:
+
+- Chargement de sécurité, taxe, profits, frais fixes et variables, etc.
+
+- Considérations de marketing, où l’augmentation et la diminution de la prime annuelle est souvent limitée pour garder un maximum de clients, etc.
+
+------------------------------------------------------------------------
+
+::: {#exr-NB2b}
+On suppose $S_t|\Theta = \theta \sim Poisson(\lambda_t \theta)$ avec une hétérogénéité Gamma avec paramètre ($\alpha = 2,\alpha = 2$). Déterminez la prime prédictive au temps $T=7$ de l’assuré s’il a eu les primes *a priori* et l’expérience de sinistre suivantes:
+
+| Année | Prime a priori | Nb. de sin. |
+|:-----:|---------------:|:-----------:|
+|   1   |          0.150 |      0      |
+|   2   |          0.175 |      1      |
+|   3   |          0.250 |      0      |
+|   4   |          0.250 |      4      |
+|   5   |          0.100 |      0      |
+|   6   |          0.122 |      1      |
+|   7   |          0.144 |      ?      |
+
+Avant de faire les calculs, il faut bien réaliser qu’un assuré paye la prime en début d’année, et subit des sinistres pendant l’année.
+:::
+
+**(Exercice à faire en classe)**
+
+------------------------------------------------------------------------
+
+#### Crédibilité de Bühlmann-Straub {#sec-credibilite-de-buhlmann-straub-1}
+
+::: {#exr-unlabeled-div-99}
+Montrez comment le mélange $S_{t}|\Theta \sim Poisson(\lambda_{t} \Theta)$ avec $\Theta \sim Gamma(\alpha, \alpha)$ se modélise par le modèle de crédibilité de Bühlmann-Straub.
+:::
+
+**(Développement à faire en classe)**
+
+------------------------------------------------------------------------
+
+Il est intéressant de bien comprendre le dernier exemple:
+
+- On inteprète $\lambda_{t}$ comme le poids $W_t$ accordé à l’expérience de sinistre de l’assuré pour son contrat $t$;
+
+- Il est injuste de comparer directement l’expérience de sinistre de deux assurés sans inclure la prime *a priori* $\lambda_{t}$ de chaque assuré, pour chacun de leur contrat $t$, dans la comparaison;
+
+- Plus $\lambda_{t}$ est élevée, plus on s’attend à avoir une expérience de sinistre élevée.
+
+------------------------------------------------------------------------
+
+## Crédibilité linéaire exacte {#sec-credibilite-lineaire-exacte-1}
+
+Dans un chapitre précédent, nous avions étudié le théorême de Jewell, en lien avec l’approximation exacte de la prime bayésienne par le modèle de crédibilité de Bühlmann.
+
+Le théorême de Jewell ne peut s’appliquer directement au modèle de crédibilité de Bühlmann-Straub. En effet, il faudrait intégrer les poids $W_{t}$ dans la densité conditionnelle, ce qui implique que la forme générale:
+
+$$f(s_t|\Theta=\theta) = c(s_t, \phi) \exp\left[ \frac{s_t \theta - a(\theta)}{\phi}\right].$$
+
+devrait être généralisée. Nous ne couvrirons pas la généralisation de cette proposition dans cette version du cours, mais il est clair qu’il pourrait être *relativement* simple de développer une telle généralisation.
+
+------------------------------------------------------------------------
+
+## Applications en R {#sec-applications-en-r-1}
+
+(à venir)
+
+------------------------------------------------------------------------
+
+## Exercices {#sec-exercices-6}
+
+1- On suppose que le coût total des réclamations annuelles d’un groupe pour son contrat $t$ suit une loi gamma de paramètres $n_t \times \Theta, \tau$, où $n_t$ est le nombre d’assurés dans le groupe. Les actuaires pensent qu’il existe 4 types d’assurés dans le portefeuille:
+
+|       Profils       | #1  | #2  |  #3  |  #4  |
+|:-------------------:|:---:|:---:|:----:|:----:|
+| $\Theta$ | 800 | 950 | 1000 | 1450 |
+| $\Pr(\Theta=\theta)$ | 40% | 20% | 20%  | 20%  |
+
+Un assuré a été observé pendant 3 contrats annuels, et cherche à s’assurer pour une 4e année. Les sinistres réclamés et le nombre d’assurés $n_t$ pour les années $t=1,2,3,4$ sont:
+
+| Année ($t$) | $n_t$ | $s_t$ |
+|:---------------------------:|:-------------------:|:-------------------:|
+|     $1$     | $100$ | $120,000$ |
+|     $2$     | $120$ | $93,000$ |
+|     $3$     | $75$ | $99,000$ |
+|     $4$     | $120$ |          ?          |
+
+A l’aide de l’approche de Bühlmann-Straub, répondez aux questions suivantes:
+
+a.  Calculez la prime *a priori* de ce groupe au temps $t=4$;
+b.  Calculez la valeur du coefficient $\mathsf{Z}$ au temps $T=4$;
+c.  Trouvez la prime de crédibilité du modèle de Bühlmann-Straub pour l’année 4;
+d.  Comparez les résultats obtenus avec un calcul bayésien.
+
+------------------------------------------------------------------------
+
+2- On suppose $S_t |\Theta=\theta \sim Poisson(\lambda_t \theta)$, avec $\Theta \sim gamma(\alpha = 1.2, \alpha=1.2)$. Deux assurés ont eu les primes *a priori* et l’expérience de sinistres suivante:
+
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+| Année | Prime a priori assuré #1 | Sinistres réclamés assuré #1 | Prime a priori assuré #2 | Sinistres réclamés assuré #2 |
++:=====:+:========================:+:============================:+:========================:+:============================:+
+| 1     | 0.350                    | 0                            | 0.275                    | 0                            |
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+| 2     | 0.175                    | 2                            | 0.350                    | 2                            |
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+| 3     | 0.250                    | 1                            | 0.350                    | 1                            |
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+| 4     | 0.240                    | 4                            | 0.200                    | 4                            |
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+| 5     | 0.100                    | 0                            | 0.222                    | 0                            |
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+| 6     | 0.242                    | 1                            | 0.230                    | 1                            |
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+| 7     | 0.200                    | ?                            | 0.200                    | ?                            |
++-------+--------------------------+------------------------------+--------------------------+------------------------------+
+
+Pour les années 1 à 7, déterminez la prime à accorder aux assurés 1 et 2.
+
+------------------------------------------------------------------------
+
+3- Le nombre de sinistres annuels est $S_{t}|\Theta=\theta \sim Poisson(\lambda_{t} \theta)$. Utilisez les informations ci-dessous. Indice: au début de la première année, l’assuré n’a pas encore d’historique de réclamations.
+
+| Année |   Prime a priori    |    Prime chargée    | Sinistres réclamés |
+|:-----:|:-------------------:|:-------------------:|:------------------:|
+|   1   |        0.150        | $a$ |         0          |
+|   2   |          ?          |         0.2         |         1          |
+|   3   | $b$ |         0.4         |         0          |
+
+a.  Trouvez la valeur de $a$;
+b.  Sachant que $\Theta \sim gamma(\alpha=2,\alpha=2)$, trouvez $b$.
+
+------------------------------------------------------------------------
+
+4- Soit le modèle binomial-négatif/béta. Ainsi, pour un contrat $t$:
+
+- $\Pr[S_{t}=s_{t}|\Theta=\theta] = \frac{\Gamma(s_{t} + \lambda_{t})}{\Gamma(\lambda_{t}) \Gamma(s_{t}+1)} \theta^{\lambda_{t}} \Big(1- \theta \Big)^{s_{t}}$;
+
+- $\Theta \sim beta(\alpha,\beta)$.
+
+Trouvez:
+
+a.  La distribution de $S_{T+1}$ sachant $S_{1}=s_{1}, ..., S_{T}=S_{T}$;
+
+b.  La densité *a posteriori* de $\Theta$ sachant $S_{1}=s_{1}, ..., S_{T}=S_{T}$;
+
+c.  Calculez la valeur de $\mathbf{Z}$ du modèle de crédibilité de Bühlmann-Straub;
+
+d.  Montrez que le modèle de crédibilité de Bühlmann-Straub génére la même prime que le modèle bayésien.
+
+------------------------------------------------------------------------
+
+5- Le nombre de sinistres annuels est $S_{t}|\Theta=\theta \sim Poisson(\lambda_{t} \theta)$. Utilisez les informations ci-dessous. Indice: au début de la première année, l’assuré n’a pas encore d’historique de réclamations.
+
+| Année | Prime a priori |    Prime chargée    | Sinistres réclamés |
+|:-----:|:--------------:|:-------------------:|:------------------:|
+|   1   |     0.150      | $a$ |         0          |
+|   2   |     0.175      |          .          |         1          |
+|   3   |     0.250      | $b$ |         0          |
+|   4   |     0.425      |          .          |         0          |
+|   5   |     0.344      | $c$ |         5          |
+
+a.  Trouvez la valeur de $a$;
+
+b.  Sachant que $\Theta \sim gamma(\alpha = 1.5,\alpha = 1.5)$, trouvez $b$;
+
+c.  Sachant que $\Theta \sim gamma(\tau, \tau)$, avec $\tau$ inconnu, estimez $c$.
+
+------------------------------------------------------------------------
+
+6- Soit un type de modèle gamma/gamma. Plus spécifiquement, pour le contrat $t$, supposons que :
+
+- $S_{t}|\Theta = \theta \sim Gamma(\lambda_{t}; \theta)$
+
+- $\Theta \sim gamma(\alpha;\tau)$.
+
+Trouvez:
+
+a.  La densité de $S_{T+1}$ sachant $S_{1}=s_{1}, ..., S_{T}=s_{T}$;
+
+b.  La densité *a posteriori* de $\theta$ sachant $S_{1}=s_{1}, ..., S_{T}=s_{T}$;
+
+c.  Calculez la valeur de $\mathbf{Z}$ du modèle de crédibilité de Bühlmann-Straub;
+
+d.  Montrez que le modèle de crédibilité de Bühlmann-Straub génére la même prime que le modèle bayésien.
+
+------------------------------------------------------------------------
+
+7- On suppose les résultats annuels suivants pour 2 compagnies d’assurance:
+
+| Groupe |     Statistique     | An 1 | An 2 | An 3 | An 4 |
+|:------:|:-------------------:|:----:|:----:|:----:|:----:|
+|   1    | Nombre de sinistres |  8   |  3   |  3   |  .   |
+|        |  Nombre de polices  |  4   |  1   |  2   |  2   |
+|   2    | Nombre de sinistres |  2   |  3   |  5   |  .   |
+|        |  Nombre de polices  |  1   |  1   |  2   |  2   |
+
+Trouvez les primes de crédibilité pour les 2 polices pour l’année 4.
+
+------------------------------------------------------------------------
+
+8- Nous avons les résultats annuels sur 4 années pour 3 compagnies d’assurance. Notons de manière usuelle $Y_{i,t}$ l’expérience de sinistre standardisée de l’assuré $i$ au temps $t$ et $W_{i,t}$ le nombre de polices de l’assuré $i$ au temps $t$. En ayant en main les résultats suivants:
+
+$$\begin{align*}
+Y_{1,W} = 10 \ , Y_{2,W} = 2  \ , Y_{3, W} = 5 \\
+W_{1,\bullet} = 10 \ , W_{2, \bullet} = 5 \ , W_{3,\bullet} = 20
+\end{align*}$$
+
+$$\sum_{i=1}^{m=3} \sum_{t=1}^{T=4} W_{i,t}(Y_{i,t} - Y_{i,W})^2 = 234$$
+
+Trouvez la prime de crédibilité de la police 1 pour la 5e année pour un volume d’assurés de 3 ($W_{1,5} = 3$).
+
+------------------------------------------------------------------------
+
+9 - Calculez les primes de crédibilité pour l’année $2016$ des trois flottes de véhicules suivantes, dont l’expérience est décrite ici:
+
+| Flotte |     Statistique     | 2015 | 2014 | 2013 | 2012 | 2011 |
+|:------:|:-------------------:|:----:|:----:|:----:|:----:|:----:|
+|   1    | Nombre de sinistres |  30  |  21  |  12  |  10  |  8   |
+|        | Nombre de véhicules |  40  |  45  |  31  |  15  |  19  |
+|   2    | Nombre de sinistres |  8   |  5   |  0   |  .   |  .   |
+|        | Nombre de véhicules |  24  |  23  |  22  |  .   |  .   |
+|   3    | Nombre de sinistres |  9   |  15  |  20  |  35  |  .   |
+|        | Nombre de véhicules |  34  |  39  |  52  |  60  |  .   |
+
+------------------------------------------------------------------------
+
+10- Complétez les démonstrations des notes de cours qui n’ont pas été faites en classe.
+
+------------------------------------------------------------------------

@@ -1,0 +1,584 @@
+# Crédibilité de stabilité partielle {#sec-credibilite-de-stabilite-partielle}
+
+Les objectifs du chapitre:
+
+- Savoir modifier une variable aléatoire afin qu’elle respecte les critères de stabilité d’ordre ($K,p$);\
+- Comprendre le lien entre une variable aléatoire modifiée qui est stable et la crédibilité accordée à une observation;\
+- Tarifer correctement un assuré qui n’a pas une expérience de sinistres complètement stable;\
+- Pouvoir répliquer les simulations en R.
+
+------------------------------------------------------------------------
+
+*Packages* à utiliser pour le chapitre
+
+``` r
+library(dplyr)
+library(ggplot2)
+```
+
+## Problèmes de la crédibilité complète {#sec-problemes-de-la-credibilite-complete}
+
+Si on résume rapidement la situation concernant la stabilité et la crédibilité complète:
+
+- Une expérience de sinistre n’est pas stable s’il y a peu de sinistres;\
+- Une expérience de sinistre qui n’est pas stable n’est pas crédible, car la probabilité est trop grande que l’expérience observée varie substantiellement;\
+- Si la variable aléatoire $S$ est stable, une crédibilité complète (100%) est accordée à la réalisation $s$;\
+- Si la variable aléatoire $S$ n’est pas stable, aucune crédibilité (0%) n’est accordée à la réalisation $s$.
+
+------------------------------------------------------------------------
+
+Un modèle permettant une crédibilité partielle à accorder à une réalisation $s$ doit être développé. Pour y arriver, nous garderons notre même définition de la stabilité mais chercherons à *stabiliser* une variable aléatoire.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-25}
+Soit $S$ une variable aléatoire, et $Var[S] = \sigma^2_S$. Pour toute valeur de $\mathsf{Z}$, nous avons $Var[\mathsf{Z}S] = \mathsf{Z}^2 \sigma^2_S$. Ainsi, si $0 < \mathsf{Z} < 1$, alors $Var[\mathsf{Z}S] < Var[S]$.
+:::
+
+------------------------------------------------------------------------
+
+L’intérêt d’introduire $0 < \mathsf{Z} < 1$ est qu’il devient possible de modifier une variable aléatoire $S$ pour qu’elle devienne stable. Notre proposition de stabilité vue en début de chapitre peut ainsi être adaptée.
+
+------------------------------------------------------------------------
+
+::: {#prp-proppartielle}
+Pour une valeur de $\mathsf{Z}$, $0 < \mathsf{Z} < 1$, une variable aléatoire $S$ sera qualifiée de *stable* si la probabilité est forte qu’une réalisation la variable $\mathsf{Z} S$ ne s’éloigne pas plus qu’une limite fixée arbitrairement.
+
+En termes mathématiques, le principe s’exprime comme:
+
+$$\begin{eqnarray}
+\Pr[\mathsf{Z} \mu_{S} - K \mu_{S} < \mathsf{Z}S < \mathsf{Z} \mu_{S} + K \mu_{S}] &\ge& p 
+\end{eqnarray}$$
+
+où :
+
+- $\mathsf{Z}$ = facteur de stabilité;
+
+- $S$ = Variable aléatoire modélisée (fréquence, sévérité ou charge pure);
+
+- $\mu_{S}$ = Espérance de la variable aléatoire $S$ (inconnue);
+
+- $K$ = Variation autorisée autour de $\mu_{S}$;
+
+- $p$ = Probabilité que la variation soit plus forte que plus ou moins $K$.
+:::
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-26}
+Si $\mathsf{Z}S$ respecte la relation précédente pour $K$ petit (près de 0) et $p$ grand (près de 1), on dira que la variable aléatoire $S$ a une stabilité $\mathsf{Z}$ d’ordre ($K,p$).
+:::
+
+------------------------------------------------------------------------
+
+Une variable aléatoire sera stable si nous tirons au hasard une réalisation $s$ d’une variable aléatoire $S$ ayant une stabilité $\mathsf{Z}$ d’ordre ($K,p$), il y a une probabilité $p$ que l’observation $\mathsf{Z} \times s$ soit à plus ou moins $K \mu_S$ de $\mathsf{Z} \mu_S$.
+
+------------------------------------------------------------------------
+
+### Exemple : Loi uniforme {#sec-exemple-loi-uniforme-1}
+
+::: {#exm-expartuni}
+On suppose que $S \sim Uniforme(100,150)$. Trouvez le facteur de stabilité $\mathsf{Z}$ d’ordre $(K=0.1, p=0.90)$ qui doit être accordée à $S$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Avec $\mu_s = 125$ et $\mathsf{Z} = 5/9$, cela signifie qu’il faut corriger la variable $S$ par un facteur de $\mathsf{Z} = 5/9$ afin que $\mathsf{Z} S$ soit stable d’ordre ($K=0.1,p =0.90$). En d’autres mots, la valeur $\mathsf{Z} s$, avec $s$ un nombre aléatoire pigé de la variable aléatoire $S$, a 90% de chances de varier entre $\mathsf{Z} \times \mu_s \pm K \times \mu_s$, c’est-à-dire entre $[56.9; 81.9]$.
+
+------------------------------------------------------------------------
+
+Nous pouvons vérifier le résultat de l’exemple précédent par simulations. Dans un premier temps, on peut vérifier qu’une $Uniforme(100,150)$ ne respecte pas le critère de stabilité.
+
+``` r
+# initialisation du générateur de nombres aléatoires
+set.seed(42) 
+# paramètres de l'Uniforme
+a <- 100
+b <- 150
+# moyenne de l'Uniforme
+mu <- (a+b)/2 
+# critères de stabilité
+K <- 0.10
+p <- 0.90
+# nb de simulations
+n <- 100000 
+
+x <- data.frame(runif(n, min = a, max = b))
+x %>%
+mutate(y = ifelse(x > mu*(1-K) & x < mu*(1+K), 1, 0)) %>%
+summarize(percent = 100*sum(y)/n) 
+```
+
+``` text
+  percent
+1  49.727
+```
+
+Si on ajoute le facteur de stabilité $\mathsf{Z}$ au modèle, nous pouvons vérifier si $\mathsf{Z} s \in [56.9; 81.9]$:
+
+``` r
+# initialisation du générateur de nombres aléatoires
+Z <- 5/9
+
+x %>%
+mutate(y = ifelse(Z*x > Z*mu - mu*K & Z*x < Z*mu+ mu*K, 1, 0)) %>%
+summarize(percent = 100*sum(y)/n) 
+```
+
+``` text
+  percent
+1  89.882
+```
+
+### Exemple: Loi normale {#sec-exemple-loi-normale-1}
+
+::: {#exm-expartnorm}
+Trouvez le facteur de stabilité d’ordre $(K,p)$ qui doit être accordée à S lorsque $S \sim Normal(a,b^2)$.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-27}
+Vérifiez le résultat de l’exemple précédent par simulations.
+:::
+
+## La somme composée {#sec-la-somme-composee}
+
+### La charge totale {#sec-la-charge-totale}
+
+Nous pouvons retourner à notre cas de somme composée, où l’approximation par la loi normale sera de nouveau utilisée.
+
+::: {#prp-partcred1}
+Dans le cas où d’une Poisson composée avec $S \sim PC(\lambda)$, le coefficient de stabilité est alors :
+
+$$\begin{equation*}
+\mathsf{Z} =
+\begin{cases}
+\sqrt{\frac{\lambda}{\lambda_{cc}}}& \text{si} \ \lambda < \lambda_{cc}\\
+1& \text{si} \ \lambda \ge \lambda_{cc}
+\end{cases},
+\end{equation*}$$
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+Notez encore une fois que le résultat précédent implique une inégalité. Donc, $\mathsf{Z}$ est la valeur maximale qui peut être utilisé avec $S \sim PC(\lambda)$ pour que $\mathsf{Z} S$ soit stable d’ordre ($K,p$).
+
+------------------------------------------------------------------------
+
+::: {#exm-expartnorm2}
+On suppose que la variable aléatoire $S$ suit une somme composée, avec $N \sim Poisson(\lambda= 1500)$ et $X_i \sim Exponentiel(\beta)$. Trouvez $\mathsf{Z}$ pour que la condition de stabilité d’ordre $(K = 0.05, p=0.95)$ soit respectée pour $\mathsf{Z}S$ .
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Vérifions le résultat de l’exemple précédent par simulations.
+
+``` r
+# initialisation du générateur de nombres aléatoires
+set.seed(42) 
+
+# critères de stabilité
+K <- 0.05
+p <- 0.95
+
+# paramètres de la Poisson et Exponentielle
+lambda <- 1500
+beta <- 1/200
+mu_s <- lambda/beta
+
+# nb de simulations
+n <- 10000
+
+# simulations de Poisson Composé
+dat1 <- data.frame()
+for (count in 1:n){
+    x <- rpois(n = 1, lambda)
+    y <- rexp(n = x, rate=beta) 
+    z <- sum(y)
+    dat1[count,1] <- ifelse(z > mu_s*(1-K) & z < mu_s*(1+K), 1, 0)
+}
+100*sum(dat1)/n
+```
+
+``` text
+[1] 83.71
+```
+
+Ajustons la simulation avec le facteur $\mathsf{Z}$:
+
+``` r
+Z <- sqrt(1500/3073.167)
+borne.min <- Z*mu_s - K*mu_s
+borne.max <- Z*mu_s + K*mu_s
+c(borne.min, borne.max)
+```
+
+``` text
+[1] 194591.6 224591.6
+```
+
+``` r
+# simulations de Poisson Composé
+dat1 <- data.frame()
+for (count in 1:n){
+    x <- rpois(n = 1, lambda)
+    y <- rexp(n = x, rate=beta) 
+    z <- sum(y)
+    dat1[count,1] <- ifelse(Z*z > borne.min & Z*z < borne.max, 1, 0)
+}
+100*sum(dat1)/n
+```
+
+``` text
+[1] 95.01
+```
+
+### La fréquence et la sévérité {#sec-la-frequence-et-la-severite}
+
+::: {#prp-unlabeled-div-28}
+Dans le cas de l’analyse unique de la fréquence et de la sévérité, le coefficient de stabilité $\mathsf{Z}$ se calcule de manière similaire. Dans de tels cas, nous obtenons:
+
+$$\mathsf{Z}_F \le \sqrt{\frac{\lambda}{\lambda_{0}}},  \ \ \text{et} \ \ \mathsf{Z}_S \le \sqrt{\frac{n}{n_{cc}^S}}$$
+:::
+
+**(À faire en exercice)**
+
+------------------------------------------------------------------------
+
+::: {#exm-expartfs}
+On suppose :
+
+- On suppose que $S$ est une Poisson composée;
+
+- $N \sim Poisson(\lambda)$ et $X_i \sim Gamma(5, \beta)$;
+
+- En moyenne, on observe que pour un groupe de 5000 assurés, il y a un sinistre pour chaque groupe de 20 assurés.
+
+Trouvez le coefficient $\mathsf{Z}$ d’ordre $(K = 0.05, p =0.9)$ à appliquer à $S$ pour obtenir une variable aléatoire stable.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#exr-unlabeled-div-29}
+Vérifiez le résultat de l’exemple précédent par simulations.
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-expartfs2}
+On suppose :
+
+- On suppose que $S$ est une Poisson composée;
+
+- $N \sim Poisson(\lambda)$ et $X_i \sim Exponentiel(\beta)$;
+
+- Le coefficient de stabilité d’ordre $(K = 0.05, p =0.9)$ est de 0.70 pour la composante fréquence.
+
+Trouvez le coefficient de stabilité d’ordre $(K = 0.05, p =0.9)$ pour la charge totale en tenant compte de la fréquence et de la sévérité.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Crédibilité partielle {#sec-credibilite-partielle}
+
+Les actuaires reprennent la même astuce qu’en crédibilité complète pour passer d’un critère de stabilité à une utilisation de la crédibilité pour une observation $s$. Par contre, quelques ajustements doivent être fait dans le cas d’une crédibilité partielle.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-30}
+L’expérience de sinistre observée $s$ a une crédibilité partielle $\mathsf{Z}$ d’ordre $(K,p)$ si elle provient d’une variable aléatoire $S$ respectant la relation exprimée par l’équation de la proposition [-@prp-proppartielle].
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-expartfs3}
+On reprend l’exemple des constructeurs automobiles. Les actuaires supposent que la variable aléatoire $S$ modélisant la charge totale de réclamations de Bombardieret celle pour Pangloss Automobile suit une Poisson composée, avec $N \sim Poisson(\lambda)$ et $X_i \sim Exponentiel(\beta)$.
+
+L’historique de sinistre des deux constructeurs, et celui de l’industrie, sont résumés dans le tableau suivant:
+
+|    Cie.    | Charge pure | Nb. de sin. |
+|:----------:|:-----------:|:-----------:|
+| Bombardier |    12.51    |    3,251    |
+|  Pangloss  |    11.49    |     983     |
+| Industrie  |    18.23    |   49,486    |
+
+Dans l’exemple au chapitre de la crédibilité complète, nous avons vu que
+
+- Pour la stabilité d’ordre $(K = 0.05, p=0.90)$, $\lambda_{cc} = 2164$;
+
+- Puisque $3251 > 2164$, l’historique de réclamations de Bombardierest stable et une crédibilité de 100% était accordée à son expérience de réclamation.
+
+Quelle crédibilité accorderait-on à l’expérience de réclamation de Pangloss Automobile?
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+### Complément de crédibilité {#sec-complement-de-credibilite}
+
+Nous savons ce qu’implique la valeur de $\mathsf{Z} < 100\%$ au niveau de la stabilité de la variable aléatoire $S$. Par contre, pour la crédibilité et la tarification, que voudrait dire l’expression “accorder $\mathsf{Z}$ de crédibilité à l’expérience d’un assuré”?
+
+::: {#exm-unlabeled-div-31}
+La charge pure observée de Pangloss Automobile est de $11.49$ par employé, et nous venons de voir dans l’exemple précédent que pour un ordre $K = 0.05, p=0.90)$, nous accorderions une crédibilité de $\mathsf{Z} = 67.39\%$ à son expérience individuelle.
+
+Il ne ferait pas de sens de tarifer Pangloss Automobile à un taux de $\mathsf{Z} \times 11.49 = 7.74$, soit une prime encore plus basse que si on considérait son expérience de sinistres totalement crédible.
+:::
+
+Afin d’obtenir une prime d’assurance, un **complément de crédibilité**, noté $\mu_{comp}$, doit être ajouté en complément de $(1-\mathsf{Z})$ à l’expérience de sinistre crédibilisé $\mathsf{Z} s$. La plupart du temps, le complément de crédibilité $\mu_{comp}$ correspond à l’expérience observée du portefeuille d’assurance en entier, ce qui souvent appelé **prime collective**.
+
+------------------------------------------------------------------------
+
+::: {#prp-unlabeled-div-32}
+Une prime crédibilisée s’exprime comme:
+
+$$\text{Prime} = \mathsf{Z} s + (1-\mathsf{Z}) \mu_{comp}$$
+:::
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-33}
+En poursuivant l’exemple des constructeurs automobiles, proposez une prime crédibilisée pour Pangloss Automobile.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+Il pourrait être intéressant d’analyser la prime crédibilisée de Pangloss Automobile en fonction de son nombre de réclamations observés.
+
+``` r
+# critères de stabilité
+K <- 0.05
+p <- 0.95
+# charge pure observée
+mu_pangloss <- 11.49
+mu_comp <- 18.23
+
+values <- data.frame(nb.sin=seq(0, 2500, by=1))
+values$Z <- pmin(sqrt(values$nb.sin/2164),1)
+values$Prime <- values$Z*mu_pangloss + (1-values$Z)*mu_comp
+
+ggplot() + 
+  geom_line(data=values, aes(x = nb.sin, y=Prime), size=1)+
+  geom_point(data=values, aes(x = 983, y=values[984,3]), size=3, color='red')+
+  geom_point(data=values, aes(x = 983, y=0), size=3, color='red')+
+  geom_text(aes(x=2000, y=19, label='Charge pure industrie'), color='blue', show.legend = FALSE)+  
+  geom_text(aes(x=500, y=11, label='Charge pure Pangloss'), color='blue', show.legend = FALSE)+  
+  geom_text(aes(x=1100, y=14.5, label= format(round(values[984,3], 2), nsmall = 2)), color='red', show.legend = FALSE)+  
+  geom_segment(aes(x = 0, xend = 2500, y = mu_comp, yend = mu_comp), linetype = 'dashed', color='blue') + 
+  geom_segment(aes(x = 0, xend = 2500, y = mu_pangloss, yend = mu_pangloss), linetype = 'dashed', color='blue') + 
+  geom_segment(aes(x = 983, xend = 983, y = 0, yend = values[984,3]), color='red') +
+  labs(x = "Nb. sinistres", y = "Prime") +
+  ylim(0, 20)+
+  theme_bw()
+```
+
+![](figures/unnamed-chunk-54-1.png){width="672"}
+
+------------------------------------------------------------------------
+
+::: {#exm-exfin1}
+Dans un modèle Poisson composé, $E[N] = 725$, $S_i \sim Gamma(100,000; 20)$ et la charge pure pour la population totale est de 105\$ par unité d’exposition. Si la charge pure observée de la dernière année a été de 90\$, calculez la prime de crédibilité d’ordre $(K =0.05; p=0.95)$ pour l’année suivante.
+:::
+
+**(Exemple à faire en classe)**
+
+------------------------------------------------------------------------
+
+## Rejet de l’équidispersion du nombre de réclamations {#sec-rejet-de-lequidispersion-du-nombre-de-reclamations}
+
+Lorsque $S \sim PC(\lambda)$, nous avons vu que la condition de stabilité d’ordre $(K,p)$ pour $S$ est:
+
+$$\lambda_{cc} = \left(\frac{Q(q)}{K}\right)^2 \left[1 + \frac{Var[X]}{E[X]^2} \right]$$
+
+avec $\lambda_{cc}$, le seuil de stabilité.
+
+Ce résultat basé sur la Poisson composée, signifiant que le nombre de sinistres suit une loi de Poisson. On peut généraliser l’approche à d’autres modèles de somme composée, où le nombre de sinistres ne serait pas poissonnien, mais suivrait plutôt une autre distribution.
+
+------------------------------------------------------------------------
+
+::: {#prp-surd1}
+La variance d’une somme composée $S$ peut aussi s’exprimer comme:
+
+$$Var[S] = E[N] \left(E[X]^2 d_N + Var[X] \right), \ \ \ \text{avec} \ \ d_N = \frac{Var[N]}{E[N]}.$$
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+::: {#prp-surd2}
+Si $S$ suit une somme composée, alors la condition de stabilité d’ordre $(K,p)$ pour $S$ est:
+
+$$\lambda_{cc} = \left(\frac{Q(q)}{K}\right)^2 \left[d_N + \frac{Var[X]}{E[X]^2} \right]$$
+
+où $\lambda_{cc}$ correspond au seuil de stabilité, si on tient compte de la fréquence $N$ et de la sévérité $X$.
+:::
+
+**(Preuve à faire en classe)**
+
+------------------------------------------------------------------------
+
+Le résultat de crédibilité du modèle avec somme composée généralise le modèle de Poisson composée. En effet, pour obtenir $\lambda_{cc}$ d’une Poisson composée, on peut prendre le résultat de la dernière proposition et utiliser $d_N=1$.
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-34}
+Vérifiez que la décomposition du modèle de crédibilité totale par $\lambda_0$ et $n_{cc}^s$ est toujours valide avec un modèle de somme composée utilisant un $d_N \ne 1$.
+:::
+
+**(Exemple à faire à la maison)**
+
+------------------------------------------------------------------------
+
+::: {#exm-unlabeled-div-35}
+Vérifiez que la construction du modèle de crédibilité partielle est toujours valide avec un modèle de somme composée utilisant un $d_N \ne 1$.
+:::
+
+**(Exemple à faire à la maison)**
+
+## Résumé de la crédibilité de stabilité {#sec-resume-de-la-credibilite-de-stabilite}
+
+La crédibilité sert à donner un outil théorique aux actuaires afin de savoir s’ils peuvent se fier fortement à l’expérience de leur client. Les actuaires ne veulent pas offrir un grand rabais de prime à un assuré qui a simplement été chanceux, ou une augmentation de primes substantielle à un assuré malchanceux.
+
+Un grand client ayant une grande expérience de sinistres peut être tarifé en fonction de sa propre expérience. Un plus petit client n’aura pas nécessairement une crédibilité complète. Dans un tel cas, on se base seulement en partie sur son expérience de sinistre.
+
+------------------------------------------------------------------------
+
+### Critiques de la crédibilité de stabilité {#sec-critiques-de-la-credibilite-de-stabilite}
+
+- Très peu d’applications sont possibles en pratique car le nombre de réclamations minimal est très élevé (ne pourrait s’appliquer que pour des grands groupes d’assurance);
+
+- Historiquement, cette méthode a déjà été utilisée pour analyser l’impact de variables de tarification… Ceci est peu recommandé car trop limité;
+
+- Le choix de la prime est basé sur des valeurs arbitraires de $K$ et de $p$;
+
+- La forme additive, $\text{Prime} = \mathsf{Z} s + (1-\mathsf{Z}) \mu_{comp}$, n’a aucune base théorique;
+
+- On se questionne sur la stabilité de $S$ et la justesse de $s$, mais rien n’est fait pour $\mu_{comp}$ qui est aussi une variable aléatoire;
+
+- D’ailleurs, le choix même du complément de crédibilité $\mu_{comp}$ est totalement subjectif, et peut être multiple;
+
+- Il s’agit d’une très vieille facon de voir le problème de la crédibilité;
+
+- Le sujet suscite très peu d’intérêt scientifique.
+
+------------------------------------------------------------------------
+
+## Exercices {#sec-exercices-2}
+
+1- Sachant que $S \sim PC(\lambda)$, trouvez le critère de stabilité complète si:
+
+a.  $X_i = 1$ pour $i=1, \ldots, N$, avec les valeurs $K = 0.05$ et $p = 0.90$;
+b.  $X_i \sim Exponentiel(\tau = 1/2)$ pour $i=1, \ldots, N$, avec les valeurs $K = 0.04$ et $p = 0.95$;
+c.  Si la condition en b) n’est pas remplie, quel facteur de crédibilité accorderiez-vous à une observation $s$?
+
+------------------------------------------------------------------------
+
+2- Un actuaire croit qu’il faudrait $3000$ sinistres espérés pour accorder une crédibilité complète à l’expérience d’un certain groupe d’assurés si la sévérité est constante. Après analyse, il se rend compte que la sévérité suit plutôt une loi de Pareto de moyenne 1000 avec $\alpha = 3$. Si on suppose que la charge pure $S$ suit une Poisson composée, combien de sinistres espérés sont donc maintenant nécessaires pour accorder une crédibilité de $0.50$, pour le même ordre, à l’expérience de sinistres de ce groupe?
+
+------------------------------------------------------------------------
+
+3- On suppose que $S \sim PC(\lambda)$. On accorde une crédibilité partielle de 50% à l’expérience de réclamations lorsqu’on a 120 polices. Combien de polices sont nécessaires pour accorder une crédibilité complète à l’expérience de réclamations $s$?
+
+------------------------------------------------------------------------
+
+4- Un actuaire américain calcule qu’il a besoin de $2,500$ polices pour que la variable aléaoire $S$ respecte les conditions de stabilité d’ordre ($K,p$). Une analyse de son portefeuille lui a permis d’établir que ses assurés lui coûtent $10,300\$$ en moyenne. À sa première année, le portefeuille est composé de $803$ polices qui enregistrent des pertes cumulatives de $9,771,000\$$. Calculez la nouvelle prime crédibilisée pour l’année suivante, par assuré.
+
+------------------------------------------------------------------------
+
+5- Pendant son stage d’été, un collègue de classe suppose que le montant total des sinistres d’un groupe de $1,000,000$ individus suit une loi de Poisson composée où le montant d’un sinistre individuel est en moyenne de $200\$$ et d’écart-type $400\$$. L’estimé du montant total des sinistres utilisés antérieurement est de $2,000,000\$$. Si votre collègue observe $3001$ sinistres, pour un total de $2,475,000\$$, cette année dans le groupe, quel sera son estimé de la charge pure de crédibilité d’ordre $(K=0.04; p= 0.95)$ pour un individu de ce groupe l’an prochain ?
+
+------------------------------------------------------------------------
+
+6- Calculez la prime de crédibilité d’ordre $(K=0.05, p=0.95)$ pour la $4^e$ année à partir des informations suivantes:
+
+- La prime de crédibilité pour l’année 3 est de $525 \$$;
+- Le nombre de sinistre par année suit une loi de Poisson;
+- Le montant d’un sinistre suit une loi Gamma($\alpha = 5; \tau=1/2$);
+- Nombre de sinistres réclamés à l’année 1 est de $100$;
+- Nombre de sinistres réclamés à l’année 2 est de $200$;
+- Nombre de sinistres réclamés à l’année 3 est de $200$;
+- Montant total réclamé à l’assureur pour la $3^e$ année est de $850$;
+- La prime collective est de $250\$$.
+
+------------------------------------------------------------------------
+
+7- En utilisant les informations suivantes:
+
+| Montant | Prob. Assureur A | Prob. Assureur B |
+|:-------:|:----------------:|:----------------:|
+|   10    |       0.60       |       0.45       |
+|   50    |       0.30       |       0.40       |
+|   100   |       0.10       |       0.15       |
+
+a.  Pour l’assureur A, déterminez le nombre de réclamations nécessaires afin qu’il y ait 95% des chances que l’estimation des coûts basée sur l’expérience de sinistre $s$ soient à plus ou moins 20% de sa *vraie* valeur;
+b.  Pour l’assureur B, déterminez le nombre de réclamations nécessaires afin qu’il y ait 95% des chances que l’estimation des coûts basée sur l’expérience de sinistre $s$ soient à plus ou moins 20% de sa *vraie* valeur;
+c.  Pourquoi l’assureur B a-t-il davantage besoin de réclamations que l’assureur A pour accorder une crédibilité complète à l’expérience de sinistres?
+
+------------------------------------------------------------------------
+
+8- La variable aléaoire $S$ suit un modèle de Poisson composé, avec $E[N] = 725$ et $X_i \sim Gamma(100,000; 1/20), i=1, \ldots, N$. La charge pure observée pour la population totale est de $105\$$ par unité d’exposition. Pour un certain assuré, si la charge pure de la dernière année a été de $90\$$, calculez la prime de crédibilité d’ordre $(k =0.05; p=0.95)$ qu’on pourrait lui tarifer l’année suivante.
+
+------------------------------------------------------------------------
+
+9- On vous dit que $S \sim PC(\lambda)$. La probabilité qu’un assuré subisse un sinistre dans une année est évaluée à $0.035$. La grandeur minimale du portefeuille de l’assureur pour accorder une crédibilité complète à son expérience est de $103500$. Quelle doit être la grandeur minimale du portefeuille pour accorder une crédibilité de $0.67$ à son expérience ?
+
+------------------------------------------------------------------------
+
+10- Vous avez les informations suivantes:
+
+- $S = \sum_{i=1}^N X_i$;
+- $X_i \sim Pareto(3;3), i=1, \ldots, N$;
+- $N \sim Binomiale Negative(r, 1/3)$.
+
+Calculez la valeur minimale de $r$ afin que l’on puisse accorder une crédibilité complète d’ordre $(K=0.05; p=0.90)$ à l’expérience de sinistres.
+
+------------------------------------------------------------------------
+
+11- Une compagnie d’assurance se base sur son expérience des deux dernières années, où elle a encouru en moyenne $1250$ réclamations par année. En supposant une loi de Poisson pour le nombre de réclamations et que la sévérité est indépendante de la fréquence, l’actuaire détermine qu’il chargera une prime crédibilisée de $550\$$. Il tient compte du fait qu’il a observé une charge pure moyenne de $700\$$ pour les deux dernières années et que la prime collective était de 500\$.
+
+a.  Si la sévérité des réclamations a une moyenne de $700\$$ et une variance de $17,640,000\$$, trouvez la probabilité qu’un estimé de la crédibilité complète de la charge pure soit à moins de $5\%$ de sa vraie valeur;
+b.  Donnez deux arguments que vous pourriez dire aux actuaires de cette compagnie afin de les convaincre de ne pas utiliser la crédibilité américaine.
+
+------------------------------------------------------------------------
+
+12- En utilisant un modèle de somme composée pour $S$ avec le nombre de sinistres $N$ suivant une distribution Binomiale Négative de paramètre $(r = 4; \theta= 0.5)$ et une sévérité $X$ suivant une distribution gamma $(\alpha = 2, \tau = 0.5)$, calculez:
+
+a.  $E[S]$;
+b.  $Var[S]$.
+
+------------------------------------------------------------------------
+
+13- Utilisez les informations suivantes:
+
+- Nous supposons que $S$ est un modèle à somme composée;
+- La variance de $N$ est 4 fois plus grande que $E[N]$;
+- La moyenne de la sévérité des réclamations est de $1000 \$$;
+- La variance des sévérités est de $2,000,000 \$$.
+
+On souhaite qu’une observation $s$ ait 99% des chances d’être à plus ou moins 10 % de la moyenne $\mu_S$.
+
+a.  Trouvez le nombre minimum de polices afin d’accorder à $s$ une crédibilité complète pour la fréquence.
+b.  Trouvez le nombre minimum de polices afin d’accorder à $s$ une crédibilité complète pour la sévérité;
+c.  Trouvez le nombre minimum de polices afin d’accorder à $s$ une crédibilité complète pour le total des sinistres.
+
+------------------------------------------------------------------------
+
+14- Complétez les exemples des notes de cours qui n’ont pas été faits en classe.
+
+------------------------------------------------------------------------
