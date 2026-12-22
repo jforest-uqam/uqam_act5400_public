@@ -81,7 +81,13 @@ Une variable aléatoire sera stable si nous tirons au hasard une réalisation $s
 On suppose que $S \sim Uniforme(100,150)$. Trouvez le facteur de stabilité $\mathsf{Z}$ d’ordre $(K=0.1, p=0.90)$ qui doit être accordée à $S$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -138,7 +144,13 @@ summarize(percent = 100*sum(y)/n)
 Trouvez le facteur de stabilité d’ordre $(K,p)$ qui doit être accordée à S lorsque $S \sim Normal(a,b^2)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -164,7 +176,13 @@ $$\begin{equation*}
 \end{equation*}$$
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -176,7 +194,13 @@ Notez encore une fois que le résultat précédent implique une inégalité. Don
 On suppose que la variable aléatoire $S$ suit une somme composée, avec $N \sim Poisson(\lambda= 1500)$ et $X_i \sim Exponentiel(\beta)$. Trouvez $\mathsf{Z}$ pour que la condition de stabilité d’ordre $(K = 0.05, p=0.95)$ soit respectée pour $\mathsf{Z}S$ .
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -250,7 +274,13 @@ Dans le cas de l’analyse unique de la fréquence et de la sévérité, le coef
 $$\mathsf{Z}_F \le \sqrt{\frac{\lambda}{\lambda_{0}}},  \ \ \text{et} \ \ \mathsf{Z}_S \le \sqrt{\frac{n}{n_{cc}^S}}$$
 :::
 
-**(À faire en exercice)**
+````{=html}
+<details ><summary><strong>(À faire en exercice)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -266,7 +296,13 @@ On suppose :
 Trouvez le coefficient $\mathsf{Z}$ d’ordre $(K = 0.05, p =0.9)$ à appliquer à $S$ pour obtenir une variable aléatoire stable.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -288,7 +324,13 @@ On suppose :
 Trouvez le coefficient de stabilité d’ordre $(K = 0.05, p =0.9)$ pour la charge totale en tenant compte de la fréquence et de la sévérité.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -309,11 +351,34 @@ On reprend l’exemple des constructeurs automobiles. Les actuaires supposent qu
 
 L’historique de sinistre des deux constructeurs, et celui de l’industrie, sont résumés dans le tableau suivant:
 
-|    Cie.    | Charge pure | Nb. de sin. |
-|:----------:|:-----------:|:-----------:|
-| Bombardier |    12.51    |    3,251    |
-|  Pangloss  |    11.49    |     983     |
-| Industrie  |    18.23    |   49,486    |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Cie.</th>
+<th align="center">Charge pure</th>
+<th align="center">Nb. de sin.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">Bombardier</td>
+<td align="center">12.51</td>
+<td align="center">3,251</td>
+</tr>
+<tr class="even">
+<td align="center">Pangloss</td>
+<td align="center">11.49</td>
+<td align="center">983</td>
+</tr>
+<tr class="odd">
+<td align="center">Industrie</td>
+<td align="center">18.23</td>
+<td align="center">49,486</td>
+</tr>
+</tbody>
+</table>
+````
 
 Dans l’exemple au chapitre de la crédibilité complète, nous avons vu que
 
@@ -324,7 +389,13 @@ Dans l’exemple au chapitre de la crédibilité complète, nous avons vu que
 Quelle crédibilité accorderait-on à l’expérience de réclamation de Pangloss Automobile?
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -354,7 +425,13 @@ $$\text{Prime} = \mathsf{Z} s + (1-\mathsf{Z}) \mu_{comp}$$
 En poursuivant l’exemple des constructeurs automobiles, proposez une prime crédibilisée pour Pangloss Automobile.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -395,7 +472,13 @@ ggplot() +
 Dans un modèle Poisson composé, $E[N] = 725$, $S_i \sim Gamma(100,000; 20)$ et la charge pure pour la population totale est de 105\$ par unité d’exposition. Si la charge pure observée de la dernière année a été de 90\$, calculez la prime de crédibilité d’ordre $(K =0.05; p=0.95)$ pour l’année suivante.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -417,7 +500,13 @@ La variance d’une somme composée $S$ peut aussi s’exprimer comme:
 $$Var[S] = E[N] \left(E[X]^2 d_N + Var[X] \right), \ \ \ \text{avec} \ \ d_N = \frac{Var[N]}{E[N]}.$$
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -429,7 +518,13 @@ $$\lambda_{cc} = \left(\frac{Q(q)}{K}\right)^2 \left[d_N + \frac{Var[X]}{E[X]^2}
 où $\lambda_{cc}$ correspond au seuil de stabilité, si on tient compte de la fréquence $N$ et de la sévérité $X$.
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -441,7 +536,13 @@ Le résultat de crédibilité du modèle avec somme composée généralise le mo
 Vérifiez que la décomposition du modèle de crédibilité totale par $\lambda_0$ et $n_{cc}^s$ est toujours valide avec un modèle de somme composée utilisant un $d_N \ne 1$.
 :::
 
-**(Exemple à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Exemple à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -449,7 +550,13 @@ Vérifiez que la décomposition du modèle de crédibilité totale par $\lambda_
 Vérifiez que la construction du modèle de crédibilité partielle est toujours valide avec un modèle de somme composée utilisant un $d_N \ne 1$.
 :::
 
-**(Exemple à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Exemple à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ## Résumé de la crédibilité de stabilité {#sec-resume-de-la-credibilite-de-stabilite}
 
@@ -520,11 +627,34 @@ c.  Si la condition en b) n’est pas remplie, quel facteur de crédibilité acc
 
 7- En utilisant les informations suivantes:
 
-| Montant | Prob. Assureur A | Prob. Assureur B |
-|:-------:|:----------------:|:----------------:|
-|   10    |       0.60       |       0.45       |
-|   50    |       0.30       |       0.40       |
-|   100   |       0.10       |       0.15       |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Montant</th>
+<th align="center">Prob. Assureur A</th>
+<th align="center">Prob. Assureur B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">10</td>
+<td align="center">0.60</td>
+<td align="center">0.45</td>
+</tr>
+<tr class="even">
+<td align="center">50</td>
+<td align="center">0.30</td>
+<td align="center">0.40</td>
+</tr>
+<tr class="odd">
+<td align="center">100</td>
+<td align="center">0.10</td>
+<td align="center">0.15</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Pour l’assureur A, déterminez le nombre de réclamations nécessaires afin qu’il y ait 95% des chances que l’estimation des coûts basée sur l’expérience de sinistre $s$ soient à plus ou moins 20% de sa *vraie* valeur;
 b.  Pour l’assureur B, déterminez le nombre de réclamations nécessaires afin qu’il y ait 95% des chances que l’estimation des coûts basée sur l’expérience de sinistre $s$ soient à plus ou moins 20% de sa *vraie* valeur;

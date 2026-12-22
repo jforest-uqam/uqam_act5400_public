@@ -42,7 +42,13 @@ c.  Lors du premier tirage, nous pigeons une balle dont le numéro est $3$. Dét
 d.  Déterminez la valeur espérée du deuxième tirage, sachant que nous ne connaissons pas l’urne choisie et que nous avons pigé une balle dont le numéro était $3$ lors du premier tirage.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -86,7 +92,13 @@ c.  Déterminez la probabilité que $C=b$, si le conducteur a réclamé $k$ sini
 d.  $E[N_2|N_1 = k]$, l’espérance du nombre de réclamation à l’année $t=2$, sachant que l’assuré a réclamé $k$ sinistres au cours de l’année $t=1$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -161,7 +173,13 @@ all.prime %>% mutate_at(vars(pb, pm, Prime, Pct), ~ round(., 3))
 En suite de l’exemple précédent, calculez: $$E[N_{11}|N_1=n_1, N_2=n_2, \ldots, N_{10} =n_{10}].$$
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -250,30 +268,84 @@ La présence d’hétérogénéité dans un portefeuille d’assurance fait en s
 ::: {#exm-unlabeled-div-36}
 On pourrait donc formaliser l’exemple des bons et mauvais conducteurs en introduisant un effet aléatoire $\Theta$ pour remplacer le type de conducteurs $C$. Dans un tel cas, on dira que le portefeuille d’assurance se divise en $2$ types de conducteurs avec $N_t|\Theta=\theta \sim Poisson(\theta)$ et:
 
-|      Profils       |                 #1 |                 #2 |
-|:------------------:|-------------------:|-------------------:|
-| $\Theta$ | $\theta_1$ | $\theta_2$ |
-| $\Pr(\Theta=\theta)$ | $p_1$ | $p_2$ |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Profils</th>
+<th align="right">#1</th>
+<th align="right">#2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><span class="math inline">\(\Theta\)</span></td>
+<td align="right"><span class="math inline">\(\theta_1\)</span></td>
+<td align="right"><span class="math inline">\(\theta_2\)</span></td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(\Pr(\Theta=\theta)\)</span></td>
+<td align="right"><span class="math inline">\(p_1\)</span></td>
+<td align="right"><span class="math inline">\(p_2\)</span></td>
+</tr>
+</tbody>
+</table>
+````
 
 En exercice, refaites l’exemple avec la nouvelle notation.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
 
 Les résultats obtenus dans l’exemple des conducteurs seront toujours valides, seule la notation et l’écriture du problème auront changé.
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
 ::: {#exm-unlabeled-div-37}
 On généralise le problème et on suppose maintenant que le portefeuille d’assurance se divise en $J$ types de conducteurs. Ainsi, nous avons $N_t|\Theta=\theta \sim Poisson(\theta)$ et:
 
-+--------------------------+--------------------+--------------------+--------------------+--------------------+
-| Profils                  | #1                 | #2                 | $\ldots$ | #J                 |
-+:========================:+:==================:+:==================:+:==================:+:==================:+
-| $\Theta$       | $\theta_1$ | $\theta_2$ | $\ldots$ | $\theta_J$ |
-+--------------------------+--------------------+--------------------+--------------------+--------------------+
-| $\Pr(\Theta=\theta)$       | $p_1$ | $p_2$ | $\ldots$ | $p_J$ |
-+--------------------------+--------------------+--------------------+--------------------+--------------------+
+````{=html}
+<table class="table" style="width:100%;">
+<colgroup>
+<col width="38%"/>
+<col width="22%"/>
+<col width="12%"/>
+<col width="14%"/>
+<col width="12%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">Profils</th>
+<th align="center">#1</th>
+<th align="center">#2</th>
+<th align="center"><span class="math inline">\(\ldots\)</span></th>
+<th align="center">#J</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><span class="math inline">\(\Theta\)</span></td>
+<td align="center"><span class="math inline">\(\theta_1\)</span></td>
+<td align="center"><span class="math inline">\(\theta_2\)</span></td>
+<td align="center"><span class="math inline">\(\ldots\)</span></td>
+<td align="center"><span class="math inline">\(\theta_J\)</span></td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(\Pr(\Theta=\theta)\)</span></td>
+<td align="center"><span class="math inline">\(p_1\)</span></td>
+<td align="center"><span class="math inline">\(p_2\)</span></td>
+<td align="center"><span class="math inline">\(\ldots\)</span></td>
+<td align="center"><span class="math inline">\(p_J\)</span></td>
+</tr>
+</tbody>
+</table>
+````
 
 Montrez que:
 
@@ -288,19 +360,62 @@ $$E[N_{T+1}|N_1=n_1, \ldots, N_{T} =n_{T}] =  \frac{\sum_{j=1}^J \theta_j \exp(-
 {\sum_{j=1}^J \exp(-T \theta_j) \theta_j^{\sum_{t=1}^{T} n_t} p_j}.$$
 :::
 
-**(Exemple à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Exemple à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
 Il peut être intéressant de voir un peu plus concrètement ce genre de modèle. Ainsi, pour $N_t|\Theta=\theta \sim Poisson(\theta)$, on peut supposer $J$ types de conducteurs différents, avec:
 
-+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+
-| Profils            | #1                 | #2                 | $\ldots$ | #j                 | $\ldots$ | #J                 |
-+:==================:+:==================:+:==================:+:==================:+:==================:+:==================:+:==================:+
-| $\Theta$ | $\frac{1}{2J}$ | $\frac{2}{2J}$ | $\ldots$ | $\frac{j}{2J}$ | $\ldots$ | $\frac{J}{2J}$ |
-+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+
-| $\Pr(\Theta=\theta)$ | $\frac{1}{J}$ | $\frac{1}{J}$ | $\ldots$ | $\frac{1}{J}$ | $\ldots$ | $\frac{1}{J}$ |
-+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+
+````{=html}
+<table class="table" style="width:100%;">
+<colgroup>
+<col width="30%"/>
+<col width="18%"/>
+<col width="9%"/>
+<col width="11%"/>
+<col width="9%"/>
+<col width="9%"/>
+<col width="9%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">Profils</th>
+<th align="center">#1</th>
+<th align="center">#2</th>
+<th align="center"><span class="math inline">\(\ldots\)</span></th>
+<th align="center">#j</th>
+<th align="center"><span class="math inline">\(\ldots\)</span></th>
+<th align="center">#J</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><span class="math inline">\(\Theta\)</span></td>
+<td align="center"><span class="math inline">\(\frac{1}{2J}\)</span></td>
+<td align="center"><span class="math inline">\(\frac{2}{2J}\)</span></td>
+<td align="center"><span class="math inline">\(\ldots\)</span></td>
+<td align="center"><span class="math inline">\(\frac{j}{2J}\)</span></td>
+<td align="center"><span class="math inline">\(\ldots\)</span></td>
+<td align="center"><span class="math inline">\(\frac{J}{2J}\)</span></td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(\Pr(\Theta=\theta)\)</span></td>
+<td align="center"><span class="math inline">\(\frac{1}{J}\)</span></td>
+<td align="center"><span class="math inline">\(\frac{1}{J}\)</span></td>
+<td align="center"><span class="math inline">\(\ldots\)</span></td>
+<td align="center"><span class="math inline">\(\frac{1}{J}\)</span></td>
+<td align="center"><span class="math inline">\(\ldots\)</span></td>
+<td align="center"><span class="math inline">\(\frac{1}{J}\)</span></td>
+</tr>
+</tbody>
+</table>
+````
 
 Les graphiques ci-dessous illustrent l’évolution de la prime d’assurance d’un assuré en fonction de son historique de sinistres sur 10 ans pour $J \in \{2,5,10, 20\}$.
 
@@ -408,7 +523,13 @@ f_{\Theta}(\theta|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T})
 \end{align*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -423,7 +544,13 @@ f_{S_{i,T+1}}(&s_{i,T+1}|S_{i,1}=s_{i,1},\ldots,S_{i,T}=s_{i,T}) \\
 \end{align*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -574,7 +701,13 @@ a.  $s_{1}=1,s_{2}=3$
 b.  $s_{1}=0,s_{2}=0$
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -604,7 +737,13 @@ Avant d’aller plus loin, une petite pratique est nécessaire.
 On suppose que $\Theta \sim gamma(\alpha, \tau)$. Calculez $E[\Theta^x]$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -632,7 +771,13 @@ b.  La distribution *a posteriori* de $\Theta$, sachant $S_{1}=s_{1}, \ldots,S_{
 c.  La distribution prédictive de $S_{T+1}$, sachant $S_{1}=s_{1}, \ldots ,S_{T}=s_{T}$.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -646,7 +791,13 @@ d.  La prime chargée à un nouvel assuré;
 e.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -667,19 +818,49 @@ On suppose une structure de tarification basée sur le modèle $N_T |\Theta = \t
 
 Déterminez les différentes primes du modèle, au temps $t=1, \ldots, 7$, si un assuré a eu l’expérience de sinistres suivante:
 
-| Année | Nb. de sin. |
-|:-----:|:-----------:|
-|   1   |      0      |
-|   2   |      1      |
-|   3   |      0      |
-|   4   |      4      |
-|   5   |      0      |
-|   6   |      1      |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Année</th>
+<th align="center">Nb. de sin.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">4</td>
+<td align="center">4</td>
+</tr>
+<tr class="odd">
+<td align="center">5</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">6</td>
+<td align="center">1</td>
+</tr>
+</tbody>
+</table>
+````
 
 Avant de faire les calculs, il faut bien réaliser qu’un assuré paye la prime en début d’année, et subit des sinistres pendant l’année.
 :::
 
-**(Réponse)**
+````{=html}
+<details ><summary><strong>(Réponse)</strong></summary>
+````
 
 ::: graybox
 Nous reprenons la totalité des résultats précédents, alors aucun développement mathématique n’est nécessaire.
@@ -694,6 +875,10 @@ iv. Facteur de crédibilité $\mathsf{Z} = \frac{T}{\tau + T} = \frac{T}{4 + T}$
 
 Au lieu de calculer chaque possibilité, passons directement en R.
 :::
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -755,7 +940,13 @@ a.  $Var[S_t]$;
 b.  $Var[S_{T+1}|S_1=s_1,S_2= s_2,...,S_{T}=s_{T}]$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -785,7 +976,13 @@ b.  La distribution *a posteriori* de $\Theta$, sachant $S_{1}=s_{1}, \ldots,S_{
 c.  La distribution prédictive de $S_{T+1}$, sachant $S_{1}=s_{1}, \ldots ,S_{T}=s_{T}$.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -799,7 +996,13 @@ d.  La prime chargée à un nouvel assuré;
 e.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -825,7 +1028,13 @@ b.  La distribution *a posteriori* de $\Theta|S_1=s_1, \ldots, S_T = s_T$ est un
 c.  La distribution prédictive de $S_{T+1}|S_1=s_1, \ldots, S_T = s_T$ est $Lomax(\alpha^*, \tau^*)$, pour $s_t > 0$ et $\alpha > 1, \tau > 0$.
 :::
 
-**(Exemple à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Exemple à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -839,7 +1048,13 @@ d.  La prime chargée à un nouvel assuré;
 e.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -849,11 +1064,17 @@ e.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
 Quel serait le problème majeur du modèle $S_t|\Theta = \theta \sim Poisson(\theta)$, avec $\Theta \sim Normal(\mu, \sigma^2)$?
 :::
 
-**Réponse**
+````{=html}
+<details ><summary><strong>Réponse</strong></summary>
+````
 
 ::: graybox
 Le support de la loi normale est $\mathbf{R}$, ainsi des valeurs négatives sont possibles. Par contre, le paramètre de moyenne d’une Poisson doit toujours être positif.
 :::
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -883,7 +1104,13 @@ g.  La prime chargée à un nouvel assuré;
 h.  Le coefficient de crédibilité $\mathsf{Z}$ pour la prime de crédibilité.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -957,12 +1184,39 @@ c.  Trouvez la prime au temps $T=5$ si l’assuré a réclamé 2 fois au cours d
 
 6- Quatre urnes contiennent des balles rouges ou noires. Tous les tirages sont effectués avec remise. Chaque urne a une probabilité différente d’être choisie, et la proportion de balles noires par urne varie de la façon suivante:
 
-| Type | Prob. d’être choisie | Pct. de balles noires |
-|:----:|:--------------------:|:---------------------:|
-|  I   |         40%          |          5%           |
-|  II  |         30%          |          8%           |
-| III  |         20%          |          13%          |
-|  IV  |         10%          |          18%          |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Type</th>
+<th align="center">Prob. d’être choisie</th>
+<th align="center">Pct. de balles noires</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">I</td>
+<td align="center">40%</td>
+<td align="center">5%</td>
+</tr>
+<tr class="even">
+<td align="center">II</td>
+<td align="center">30%</td>
+<td align="center">8%</td>
+</tr>
+<tr class="odd">
+<td align="center">III</td>
+<td align="center">20%</td>
+<td align="center">13%</td>
+</tr>
+<tr class="even">
+<td align="center">IV</td>
+<td align="center">10%</td>
+<td align="center">18%</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Une urne est choisie et une balle est pigée dans cette urne. Quelle est la probabilité que cette balle soit noire?
 b.  Si la balle choisie est noire, quelle est la probabilité que l’urne I ait été choisie?
@@ -974,11 +1228,34 @@ e.  Si la balle choisie est rouge, quelle est la probabilité que la balle suiva
 
 7- Un portefeuille contient 3 types d’assurés. Un assuré peut avoir aucune ou une seule réclamation par année. Un assuré est choisi au hasard dans le portefeuille. La proportion de chaque type d’assurés, et la probabilité d’avoir une réclamation pour chaque type d’assuré est indiqué dans le tableau suivant.
 
-| Type | Prob. d’être choisi | Prob. accident |
-|:----:|:-------------------:|:--------------:|
-|  A   |         60%         |      20%       |
-|  B   |         25%         |      30%       |
-|  C   |         15%         |      40%       |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Type</th>
+<th align="center">Prob. d’être choisi</th>
+<th align="center">Prob. accident</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">A</td>
+<td align="center">60%</td>
+<td align="center">20%</td>
+</tr>
+<tr class="even">
+<td align="center">B</td>
+<td align="center">25%</td>
+<td align="center">30%</td>
+</tr>
+<tr class="odd">
+<td align="center">C</td>
+<td align="center">15%</td>
+<td align="center">40%</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Quelle est la fréquence annuelle de réclamations pour tout le portefeuille?
 b.  Si on observe aucune réclamation au cours de la première année, quelle est la probabilité que l’assuré soit du type A?
@@ -1018,11 +1295,34 @@ f.  Si on observe une réclamation au cours de la première année, quelle est l
 
 10- Trois tireurs visent chacun une cible différente. Les trois cibles sont sur une ligne droite. On suppose que les tirs sont distribués selon un loi normale le long de cette droite.
 
-| Tireur | Lieu de la cible | Écart type de l’erreur du tireur |
-|:------:|:----------------:|:--------------------------------:|
-|   I    |        10        |                3                 |
-|   II   |        20        |                5                 |
-|  III   |        30        |                15                |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Tireur</th>
+<th align="center">Lieu de la cible</th>
+<th align="center">Écart type de l’erreur du tireur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">I</td>
+<td align="center">10</td>
+<td align="center">3</td>
+</tr>
+<tr class="even">
+<td align="center">II</td>
+<td align="center">20</td>
+<td align="center">5</td>
+</tr>
+<tr class="odd">
+<td align="center">III</td>
+<td align="center">30</td>
+<td align="center">15</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Un tireur est choisi au hasard. On observe des tirs aux points 10 et 14. Quelle est la probabilité que ce soit le 2e tireur?
 b.  Mêmes observations. Quel est l’estimé Bayésien du prochain tir?
@@ -1066,11 +1366,27 @@ On simule deux valeurs de $X$ et on obtiens $X_1 = 1$ et $X_2=1$. Quelle est la 
 
 14 -Quatre tireurs tirent sur un ensemble de cibles. Lorsque le tireur I tire, il atteint l’une des cibles R,S,U,V avec la même probabilité. Quand le tireur II tire, il atteint S,T,V,W avec la même probabilité. Lorsque le tireur III, s’exécute, il touche les cibles U,V,X,Y avec la même probabilité alors que pour le tireur IV, ce sont les cibles V,W,Y,Z qui sont équiprobables.
 
-|     |     |     |
-|:---:|:---:|:---:|
-|  R  |  S  |  T  |
-|  U  |  V  |  W  |
-|  X  |  Y  |  Z  |
+````{=html}
+<table class="table">
+<tbody>
+<tr class="odd">
+<td align="center">R</td>
+<td align="center">S</td>
+<td align="center">T</td>
+</tr>
+<tr class="even">
+<td align="center">U</td>
+<td align="center">V</td>
+<td align="center">W</td>
+</tr>
+<tr class="odd">
+<td align="center">X</td>
+<td align="center">Y</td>
+<td align="center">Z</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Un tireur est choisi au hasard et tire deux coups. Quelle est la probabilité d’être sûr à 100% de pouvoir l’identifier?
 b.  Un tireur est choisi au hasard et tire deux coups. Quelle est la probabilité d’être au moins sûr à 49% de pouvoir l’identifier?

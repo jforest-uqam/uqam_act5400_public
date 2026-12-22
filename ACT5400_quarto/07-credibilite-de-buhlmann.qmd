@@ -60,7 +60,13 @@ et la prime $p_{i,T+1}$ s’exprime comme:
 $$p_{i,T+1} = \mathsf{Z} \overline{S} + (1-\mathsf{Z}) E[\mu(\Theta)]$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -153,7 +159,13 @@ Cov(S_{i,t},S_{i,s})
 \end{align*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -171,7 +183,13 @@ La covariance entre la moyenne des montants annuels $S_{i,t}$ pour $t=1, \ldots,
 $$Cov(\overline{S}_{i}, S_{i,T+1} ) = M^2$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -181,7 +199,13 @@ La variance de la moyenne des montants annuels $S_{i,t}$ pour $t=1, \ldots, T$, 
 $$Var(\overline{S}_{i}) = \frac{1}{T} \Sigma^2 + M^2$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -193,7 +217,13 @@ Le coefficient de crédibilité $\mathsf{Z}$ peut donc s’exprimer comme:
 $$\mathsf{Z} = \frac{T}{K + T}, \ \ \ \text{ avec } \ K = \frac{\Sigma^2}{M^2}.$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -223,7 +253,13 @@ b.  Calculez la prime qu’on offrirait à un nouvel assuré sans expérience;
 c.  Si l’expérience observée au cours des trois dernières années était $s_1 = 230; s_2 = 120; s_3 = 400$, trouvez la prime de crédibilité de Bühlmann pour l’année 4.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -235,7 +271,13 @@ b.  Calculez la prime qu’on offrirait à un nouvel assuré sans expérience;
 c.  Si l’expérience observée au cours des trois dernières années était $s_1 = 230; s_2 = 120; s_3 = 400$, trouvez la prime de crédibilité de Bühlmann pour l’année 4.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -415,7 +457,13 @@ Le coefficient de crédibilité $\mathsf{Z}$ du modèle $S_{i,t}|\Theta = \theta
 $$\mathsf{Z} = \frac{T}{T  + \tau}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -425,7 +473,13 @@ Le prime de crédibilité de Bühlmann est égale à la prime de crédibilié ba
 $$p_{i, T+1} = \frac{\alpha + s_{\bullet}}{\tau + T}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -443,7 +497,13 @@ $${f(\theta) = \frac{\tau^{\alpha}}{\Gamma(\alpha)} \theta^{\alpha - 1} e^{-\tau
 Calculez la prime de crédibilité de Bühlmann et comparez avec la prime bayésienne vu précédemment.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -457,7 +517,13 @@ $${f(\theta) = \frac{\Gamma(\alpha+ \beta)}{\Gamma(\alpha)\Gamma(\beta)} \theta^
 Pour ce modèle, montrez que la prime de crédibilité de Bühlmann est équivalent à la prime bayésienne.
 :::
 
-**(Exemple à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Exemple à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -477,7 +543,13 @@ Calculons la prime de crédibilité de Bühlmann pour le modèle $S_t|\Theta = \
 $$f_{\Theta}(\theta) = \frac{1}{\theta \sigma \sqrt{2 \pi} } \exp(-\frac{1}{2}\left(\frac{\log(\theta) - a}{b}\right)^2), \text{ pour } \Theta > 0, a \in \mathbf{R} \text{ et } b^2 >0.$$
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -501,12 +573,49 @@ On doit trouver des estimateurs de $M^2$, $\Sigma^2$ et $\mu = E[\mu(\Theta)]$ e
 
 Pour les modèles de crédibilité qu’on utilise pour faire une tarification basée sur l’expérience passée, une manière simple d’illustrer la forme de données que nous avons serait le tableau suivant. Chaque ligne correspond à un assuré, et nous pouvons l’expérience de cet assuré $i$ pendant chacun des ses contrats $t, t=1, \ldots,T$, qu’on note $s_{i,t}$. Nous observons $m$ assurés pour $T$ contrats.
 
-| Assuré | Contrat 1 | Contrat 2 | … | Contrat T |
-|:--:|:--:|:--:|:--:|:--:|
-| 1 | $s_{1,1}$ | $s_{1,2}$ | … | $s_{1,T}$ |
-| 2 | $s_{2,1}$ | $s_{2,2}$ | … | $s_{2,T}$ |
-| … | … | … | … | … |
-| $m$ | $s_{m,1}$ | $s_{m,2}$ | … | $s_{m,T}$ |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Assuré</th>
+<th align="center">Contrat 1</th>
+<th align="center">Contrat 2</th>
+<th align="center">…</th>
+<th align="center">Contrat T</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center"><span class="math inline">\(s_{1,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{1,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{1,T}\)</span></td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center"><span class="math inline">\(s_{2,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{2,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{2,T}\)</span></td>
+</tr>
+<tr class="odd">
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(m\)</span></td>
+<td align="center"><span class="math inline">\(s_{m,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{m,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{m,T}\)</span></td>
+</tr>
+</tbody>
+</table>
+````
 
 ------------------------------------------------------------------------
 
@@ -525,15 +634,70 @@ table <- db.fictif[1:7, c("policy_no", "veh.num", "renewal_date", "nb.sin", "Tot
 knitr::kable(table)
 ```
 
-| policy_no | veh.num | renewal_date | nb.sin | Tot.Cost |
-|----------:|--------:|:-------------|-------:|---------:|
-|   6000088 |       1 | 2015-11-10   |      0 |     0.00 |
-|   6000088 |       1 | 2016-11-10   |      1 |   185.81 |
-|   6000274 |       1 | 2011-02-03   |      0 |     0.00 |
-|   6000274 |       1 | 2012-02-03   |      0 |     0.00 |
-|   6000274 |       1 | 2013-02-03   |      0 |     0.00 |
-|   6000274 |       1 | 2014-02-03   |      0 |     0.00 |
-|   6000274 |       1 | 2015-02-03   |      0 |     0.00 |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="right">policy_no</th>
+<th align="right">veh.num</th>
+<th align="left">renewal_date</th>
+<th align="right">nb.sin</th>
+<th align="right">Tot.Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">6000088</td>
+<td align="right">1</td>
+<td align="left">2015-11-10</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="even">
+<td align="right">6000088</td>
+<td align="right">1</td>
+<td align="left">2016-11-10</td>
+<td align="right">1</td>
+<td align="right">185.81</td>
+</tr>
+<tr class="odd">
+<td align="right">6000274</td>
+<td align="right">1</td>
+<td align="left">2011-02-03</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="even">
+<td align="right">6000274</td>
+<td align="right">1</td>
+<td align="left">2012-02-03</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="odd">
+<td align="right">6000274</td>
+<td align="right">1</td>
+<td align="left">2013-02-03</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="even">
+<td align="right">6000274</td>
+<td align="right">1</td>
+<td align="left">2014-02-03</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="odd">
+<td align="right">6000274</td>
+<td align="right">1</td>
+<td align="left">2015-02-03</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
+</tbody>
+</table>
+````
 
 On voit ainsi que le véhicule #1 de la police 6000088 est observé pendant deux contrats, en 2015 et 2016. Le véhicule #1 de la police 60000274, quant à elle, est observée 5 fois. Les colonnes indiquant le nombre de sinistre réclamé, e même que la charge totale, sont aussi indiquées. C’est surtout de cette manière que les bases de données d’assurance sont maintenant structurée. En utilisant la fonction *group()* du package *dplyr*, il est assez simple de faire des opérations sur tous les contrats d’un seul véhicule.
 
@@ -543,19 +707,77 @@ On voit ainsi que le véhicule #1 de la police 6000088 est observé pendant deux
 
 Pour une base de données équilibrées, on peut aussi calculer certains estimateurs pour chaque assuré $i$, mais aussi pour le portefeuille en entier:
 
-+---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
-| Assuré              | Contrat 1           | Contrat 2           | …  | Contrat T           | Moyenne             | Variance            |
-+:===================:+:===================:+:===================:+:==:+:===================:+:===================:+:===================:+
-| 1                   | $s_{1,1}$ | $s_{1,2}$ | …  | $s_{1,T}$ | $\hat{\mu}_{1}$ | $Var\left[\hat{\mu}_{1}\right]$ |
-+---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
-| 2                   | $s_{2,1}$ | $s_{2,2}$ | …  | $s_{2,T}$ | $\hat{\mu}_{2}$ | $Var\left[\hat{\mu}_{2}\right]$ |
-+---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
-| …                   | …                   | …                   | …  | …                   | …                   | …                   |
-+---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
-| $m$ | $s_{m,1}$ | $s_{m,2}$ | …  | $s_{m,T}$ | $\hat{\mu}_{m}$ | $Var\left[\hat{\mu}_{m}\right]$ |
-+---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
-| TOTAL               | …                   | …                   | …  | …                   | $\hat{\mu}$ | $Var\left[\hat{\mu}\right]$ |
-+---------------------+---------------------+---------------------+----+---------------------+---------------------+---------------------+
+````{=html}
+<table class="table" style="width:100%;">
+<colgroup>
+<col width="11%"/>
+<col width="16%"/>
+<col width="16%"/>
+<col width="7%"/>
+<col width="16%"/>
+<col width="16%"/>
+<col width="16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">Assuré</th>
+<th align="center">Contrat 1</th>
+<th align="center">Contrat 2</th>
+<th align="center">…</th>
+<th align="center">Contrat T</th>
+<th align="center">Moyenne</th>
+<th align="center">Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center"><span class="math inline">\(s_{1,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{1,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{1,T}\)</span></td>
+<td align="center"><span class="math inline">\(\hat{\mu}_{1}\)</span></td>
+<td align="center"><span class="math inline">\(Var\left[\hat{\mu}_{1}\right]\)</span></td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center"><span class="math inline">\(s_{2,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{2,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{2,T}\)</span></td>
+<td align="center"><span class="math inline">\(\hat{\mu}_{2}\)</span></td>
+<td align="center"><span class="math inline">\(Var\left[\hat{\mu}_{2}\right]\)</span></td>
+</tr>
+<tr class="odd">
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(m\)</span></td>
+<td align="center"><span class="math inline">\(s_{m,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{m,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{m,T}\)</span></td>
+<td align="center"><span class="math inline">\(\hat{\mu}_{m}\)</span></td>
+<td align="center"><span class="math inline">\(Var\left[\hat{\mu}_{m}\right]\)</span></td>
+</tr>
+<tr class="odd">
+<td align="center">TOTAL</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(\hat{\mu}\)</span></td>
+<td align="center"><span class="math inline">\(Var\left[\hat{\mu}\right]\)</span></td>
+</tr>
+</tbody>
+</table>
+````
 
 ------------------------------------------------------------------------
 
@@ -585,7 +807,13 @@ $$\begin{eqnarray*}
 Les estimateurs $\hat{\mu}_i$ et $\hat{\mu}$ sont des estimateurs sans biais de $\mu$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -610,7 +838,13 @@ $$\begin{eqnarray*}
 L’estimateur $\widehat{\Sigma^2}$ est un estimateur sans biais de $\Sigma^2 = E\left[\sigma^2(\Theta) \right]$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -634,7 +868,13 @@ Var\left(\overline{S}_i \right) &=& \frac{1}{T} E\left[\sigma^2(\theta) \right] 
 \end{eqnarray*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -647,7 +887,13 @@ Var\left(\overline{S} \right)
 \end{eqnarray*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -655,7 +901,9 @@ Var\left(\overline{S} \right)
 L’estimateur $\widehat{M^2_*}$ est un estimateur **biaisé** de $M^2 = Var\left[\mu(\Theta) \right]$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
 
 ::: graybox
 $$\begin{eqnarray*}
@@ -701,6 +949,10 @@ E[\widehat{M^2_*}]
 \end{eqnarray*}$$
 :::
 
+````{=html}
+</details>
+````
+
 ------------------------------------------------------------------------
 
 Puisque $E[\widehat{M^2_*}] \ne M^2$, l’estimateur $\widehat{M^2_*}$ est biaisé, ce qui n’est pas une caractéristique intéressante pour un estimateur.
@@ -716,7 +968,13 @@ $$\begin{eqnarray*}
 \end{eqnarray*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -737,16 +995,57 @@ $$\mathsf{Z} = \frac{T}{T + \frac{\widehat{\Sigma^2}}{\widehat{M^2}}}$$
 ::: {#exm-exnonpar}
 Le jeu de données suivant pour 3 polices observées sur 5 années indique le nombre de réclamations annuelles pour chaque assuré.
 
-| Assuré | Contrat 1 | Contrat 2 | Contrat 3 | Contrat 4 | Contrat 5 |
-|:------:|:---------:|:---------:|:---------:|:---------:|:---------:|
-|   1    |     1     |     3     |     2     |     5     |     4     |
-|   2    |     2     |     0     |     1     |     2     |     0     |
-|   3    |     3     |     2     |     2     |     1     |     2     |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Assuré</th>
+<th align="center">Contrat 1</th>
+<th align="center">Contrat 2</th>
+<th align="center">Contrat 3</th>
+<th align="center">Contrat 4</th>
+<th align="center">Contrat 5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">3</td>
+<td align="center">2</td>
+<td align="center">5</td>
+<td align="center">4</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">2</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">2</td>
+<td align="center">0</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center">3</td>
+<td align="center">2</td>
+<td align="center">2</td>
+<td align="center">1</td>
+<td align="center">2</td>
+</tr>
+</tbody>
+</table>
+````
 
 Trouvez la prime de tous les assurés pour l’année 6, soit $P_{i,6}$ pour $i = 1,2,3$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -869,11 +1168,42 @@ Trouvez le coefficient de crédibilité $\mathbf{Z}$ du modèle de Bühlmann. In
 
 8- Soient les données suivantes pour des polices et des années de couverture:
 
-| Police | Année 1 | Année 2 | Année 3 | Année 4 |
-|:------:|:-------:|:-------:|:-------:|:-------:|
-|   1    |    0    |    1    |    2    |    1    |
-|   2    |    3    |    4    |    2    |    1    |
-|   3    |    0    |    3    |    2    |    1    |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Police</th>
+<th align="center">Année 1</th>
+<th align="center">Année 2</th>
+<th align="center">Année 3</th>
+<th align="center">Année 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">2</td>
+<td align="center">1</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">3</td>
+<td align="center">4</td>
+<td align="center">2</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center">0</td>
+<td align="center">3</td>
+<td align="center">2</td>
+<td align="center">1</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Avec le modèle de Bühlmann, trouvez le coefficient de crédibilité $Z$ pour l’année 5;\
 b.  Nommez un avantage et un désavantage de la méthode de Bühlmann.

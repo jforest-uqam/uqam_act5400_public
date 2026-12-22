@@ -53,7 +53,13 @@ b.  Le groupe $B$ contient 2 véhicules, affectés par la même hétérogénéit
 On considère un groupe comme un assuré, et on veut estimer les primes de crédibilité de chaque groupe. Trouvez l’espérance et la variance conditionnelles de chaque groupe.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -125,7 +131,13 @@ a.  Vérifiez que $E[Y_{1}|\Theta] = E[Y_{2}|\Theta] = \mu(\Theta)$
 b.  Vérifiez que $Var[Y_{1}|\Theta] W_1 = Var[Y_{2}|\Theta] W_2 = \sigma^2(\Theta)$
 :::
 
-**(Exemple à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Exemple à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -219,7 +231,13 @@ et la prime $p_{i,T+1}$ s’exprime comme:
 $$p_{i,T+1}^{(Y)} = \mathsf{Z}_i \times Y_{i,W} + (1-\mathsf{Z}_i) \mu$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -239,7 +257,13 @@ La covariance entre la moyenne pondérée de la sinistralité normalisée et la 
 $$Cov[Y_{i,W}, Y_{i, T+1}] = Var\left[\mu(\Theta) \right] = M^2$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -249,7 +273,13 @@ La variance de la moyenne pondérée de la sinistralité normalisée s’exprime
 $$Var[Y_{i,W}] = \frac{1}{W_{i \bullet}} \Sigma^2 + M^2$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -269,7 +299,13 @@ $$\begin{eqnarray*}
 Le modèle de Bühlmann-Straub est équivalent au modèle de Bühlmann si $W_{i,t} =1$ pour tous les contrats $t$ de tous les assurés $i$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -295,12 +331,39 @@ $$\begin{eqnarray*}
 
 Un assuré a été observé pendant 3 contrats annuels, et cherche à s’assurer pour une 4e année. Les sinistres réclamés et le nombre de véhicules $n_t$ pour les années $t=1,2,3,4$ sont:
 
-| Année ($t$) | $n_t$ | $s_t$ |
-|:---------------------------:|:-------------------:|:-------------------:|
-|     $1$     | $100$ | $120,000$ |
-|     $2$     | $120$ | $93,000$ |
-|     $3$     | $75$ | $99,000$ |
-|     $4$     | $120$ |          ?          |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Année (<span class="math inline">\(t\)</span>)</th>
+<th align="center"><span class="math inline">\(n_t\)</span></th>
+<th align="center"><span class="math inline">\(s_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><span class="math inline">\(1\)</span></td>
+<td align="center"><span class="math inline">\(100\)</span></td>
+<td align="center"><span class="math inline">\(120,000\)</span></td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(2\)</span></td>
+<td align="center"><span class="math inline">\(120\)</span></td>
+<td align="center"><span class="math inline">\(93,000\)</span></td>
+</tr>
+<tr class="odd">
+<td align="center"><span class="math inline">\(3\)</span></td>
+<td align="center"><span class="math inline">\(75\)</span></td>
+<td align="center"><span class="math inline">\(99,000\)</span></td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(4\)</span></td>
+<td align="center"><span class="math inline">\(120\)</span></td>
+<td align="center">?</td>
+</tr>
+</tbody>
+</table>
+````
 
 A l’aide de l’approche de Bühlmann-Straub, répondez aux questions suivantes:
 
@@ -310,7 +373,13 @@ c.  Trouvez la prime de crédibilité du modèle de Bühlmann-Straub pour l’an
 d.  Comparez les résultats obtenus avec un calcul bayésien.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -330,24 +399,78 @@ $$\begin{eqnarray*}
 \end{eqnarray*}$$
 :::
 
-**Solution**
+````{=html}
+<details ><summary><strong>Solution</strong></summary>
+````
 
 La preuve se fait facilement en suivant les mêmes étapes que pour le modèle de Bühlmann.
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
 ::: {#exm-unlabeled-div-95}
 Calculez les primes de crédibilité pour la 4e année des deux groupes dont l’expérience est décrite dans le tableau suivant:
 
-| Groupe |       Statistique        |  An 1  |  An 2  |  An 3  | An 4 |
-|:------:|:------------------------:|:------:|:------:|:------:|:----:|
-|   1    | Montant des réclamations |  8000  | 11,000 | 15,000 |  .   |
-|        |     Taille du groupe     |   40   |   50   |   70   |  75  |
-|   2    | Montant des réclamations | 20,000 | 24,000 | 19,000 |  .   |
-|        |     Taille du groupe     |  100   |  120   |  115   |  95  |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Groupe</th>
+<th align="center">Statistique</th>
+<th align="center">An 1</th>
+<th align="center">An 2</th>
+<th align="center">An 3</th>
+<th align="center">An 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">Montant des réclamations</td>
+<td align="center">8000</td>
+<td align="center">11,000</td>
+<td align="center">15,000</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Taille du groupe</td>
+<td align="center">40</td>
+<td align="center">50</td>
+<td align="center">70</td>
+<td align="center">75</td>
+</tr>
+<tr class="odd">
+<td align="center">2</td>
+<td align="center">Montant des réclamations</td>
+<td align="center">20,000</td>
+<td align="center">24,000</td>
+<td align="center">19,000</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Taille du groupe</td>
+<td align="center">100</td>
+<td align="center">120</td>
+<td align="center">115</td>
+<td align="center">95</td>
+</tr>
+</tbody>
+</table>
+````
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -355,12 +478,49 @@ Calculez les primes de crédibilité pour la 4e année des deux groupes dont l�
 
 Dans le chapitre sur le modèle de Bühlmann, nous avions vu qu’une **base de données équilibrée** correspondait à la situation où tous les assurés $i=1,\ldots,m$ sont observés pendant le même nombre de contrats. Dans la table ci-dessous, on observait tous les $m$ assurés pendant $T$ contrats.
 
-| Assuré | Contrat 1 | Contrat 2 | … | Contrat T |
-|:--:|:--:|:--:|:--:|:--:|
-| 1 | $s_{1,1}$ | $s_{1,2}$ | … | $s_{1,T}$ |
-| 2 | $s_{2,1}$ | $s_{2,2}$ | … | $s_{2,T}$ |
-| … | … | … | … | … |
-| $m$ | $s_{m,1}$ | $s_{m,2}$ | … | $s_{m,T}$ |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Assuré</th>
+<th align="center">Contrat 1</th>
+<th align="center">Contrat 2</th>
+<th align="center">…</th>
+<th align="center">Contrat T</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center"><span class="math inline">\(s_{1,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{1,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{1,T}\)</span></td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center"><span class="math inline">\(s_{2,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{2,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{2,T}\)</span></td>
+</tr>
+<tr class="odd">
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(m\)</span></td>
+<td align="center"><span class="math inline">\(s_{m,1}\)</span></td>
+<td align="center"><span class="math inline">\(s_{m,2}\)</span></td>
+<td align="center">…</td>
+<td align="center"><span class="math inline">\(s_{m,T}\)</span></td>
+</tr>
+</tbody>
+</table>
+````
 
 En pratique, les données des assureurs ne sont pas équilibrées.
 
@@ -377,15 +537,63 @@ $$\widehat{\Sigma^2} = \frac{1}{\sum_{i=1}^{m} (T_i - 1)} \sum_{i=1}^{m} \sum_{t
 ::: {#exm-unlabeled-div-97}
 Calculez les primes de crédibilité pour l’année $2016$ des deux flottes de véhicules suivantes, dont l’expérience est décrite ici:
 
-| Flotte |     Statistique     | 2015 | 2014 | 2013 | 2012 |
-|:------:|:-------------------:|:----:|:----:|:----:|:----:|
-|   1    | Nombre de sinistres |  3   |  2   |  2   |  0   |
-|        | Nombre de véhicules |  2   |  2   |  2   |  1   |
-|   2    | Nombre de sinistres |  2   |  1   |  0   |  .   |
-|        | Nombre de véhicules |  4   |  3   |  2   |  .   |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Flotte</th>
+<th align="center">Statistique</th>
+<th align="center">2015</th>
+<th align="center">2014</th>
+<th align="center">2013</th>
+<th align="center">2012</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">3</td>
+<td align="center">2</td>
+<td align="center">2</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de véhicules</td>
+<td align="center">2</td>
+<td align="center">2</td>
+<td align="center">2</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">2</td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">2</td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de véhicules</td>
+<td align="center">4</td>
+<td align="center">3</td>
+<td align="center">2</td>
+<td align="center">.</td>
+</tr>
+</tbody>
+</table>
+````
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -430,7 +638,9 @@ a.  L’actuaire est au courant des différences entre les risques;
 b.  L’actuaire n’est pas au courant des différences entre les risques.
 :::
 
-**Solution**
+````{=html}
+<details ><summary><strong>Solution</strong></summary>
+````
 
 ::: graybox
 Nous pouvons faire quelues observations:
@@ -464,13 +674,19 @@ $$\begin{eqnarray*}
 \end{eqnarray*}$$
 :::
 
+````{=html}
+</details>
+````
+
 ------------------------------------------------------------------------
 
 ::: {#exm-segm2}
 Pour la compagnie d’assurance \# 2 du deuxième actuaire, quelles seront les conséquences de l’hétérogénéité de ce portefeuille si une autre compagnie d’assurance, la compagnie \# 1 du premier actuaire, arrive dans le marché et tarifie correctement selon le groupe?
 :::
 
-**Solution**
+````{=html}
+<details ><summary><strong>Solution</strong></summary>
+````
 
 ::: graybox
 Si on suppose que le comportement des assurés ne se base que sur le montant de la prime, en excluant toutes les autres considérations de service à la clientèle, les assurés iront toujours vers l’assureur offrant la prime la plus basse:
@@ -495,6 +711,10 @@ En conclusion:
 - Les résultats technique de la seconde compagnie seront équilibrés;
 - La première compagnie subira de fortes pertes.
 :::
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -535,7 +755,13 @@ r_{terr} &=
 Calculez les différentes primes possibles en fonction des caractéristiques de l’assuré.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -567,7 +793,13 @@ Ce modèle est différent de celui que nous avions étudié au chapitre sur la c
 Calculez la prime de risque et la prime collective de ce modèle.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -586,7 +818,13 @@ $$\begin{align*}
 Calculez $E[N_t]$ et $Var[N_t]$ pour ce modèle.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -611,7 +849,13 @@ e.  La prime collective;
 f.  La prime prédictive au temps $t=T$.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -638,20 +882,65 @@ En assurance non-vie, ce dernier modèle Poisson-gamma est très proche de ce qu
 ::: {#exr-NB2b}
 On suppose $S_t|\Theta = \theta \sim Poisson(\lambda_t \theta)$ avec une hétérogénéité Gamma avec paramètre ($\alpha = 2,\alpha = 2$). Déterminez la prime prédictive au temps $T=7$ de l’assuré s’il a eu les primes *a priori* et l’expérience de sinistre suivantes:
 
-| Année | Prime a priori | Nb. de sin. |
-|:-----:|---------------:|:-----------:|
-|   1   |          0.150 |      0      |
-|   2   |          0.175 |      1      |
-|   3   |          0.250 |      0      |
-|   4   |          0.250 |      4      |
-|   5   |          0.100 |      0      |
-|   6   |          0.122 |      1      |
-|   7   |          0.144 |      ?      |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Année</th>
+<th align="right">Prime a priori</th>
+<th align="center">Nb. de sin.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="right">0.150</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="right">0.175</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="right">0.250</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">4</td>
+<td align="right">0.250</td>
+<td align="center">4</td>
+</tr>
+<tr class="odd">
+<td align="center">5</td>
+<td align="right">0.100</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">6</td>
+<td align="right">0.122</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">7</td>
+<td align="right">0.144</td>
+<td align="center">?</td>
+</tr>
+</tbody>
+</table>
+````
 
 Avant de faire les calculs, il faut bien réaliser qu’un assuré paye la prime en début d’année, et subit des sinistres pendant l’année.
 :::
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -661,7 +950,13 @@ Avant de faire les calculs, il faut bien réaliser qu’un assuré paye la prime
 Montrez comment le mélange $S_{t}|\Theta \sim Poisson(\lambda_{t} \Theta)$ avec $\Theta \sim Gamma(\alpha, \alpha)$ se modélise par le modèle de crédibilité de Bühlmann-Straub.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -697,19 +992,71 @@ devrait être généralisée. Nous ne couvrirons pas la généralisation de cett
 
 1- On suppose que le coût total des réclamations annuelles d’un groupe pour son contrat $t$ suit une loi gamma de paramètres $n_t \times \Theta, \tau$, où $n_t$ est le nombre d’assurés dans le groupe. Les actuaires pensent qu’il existe 4 types d’assurés dans le portefeuille:
 
-|       Profils       | #1  | #2  |  #3  |  #4  |
-|:-------------------:|:---:|:---:|:----:|:----:|
-| $\Theta$ | 800 | 950 | 1000 | 1450 |
-| $\Pr(\Theta=\theta)$ | 40% | 20% | 20%  | 20%  |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Profils</th>
+<th align="center">#1</th>
+<th align="center">#2</th>
+<th align="center">#3</th>
+<th align="center">#4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><span class="math inline">\(\Theta\)</span></td>
+<td align="center">800</td>
+<td align="center">950</td>
+<td align="center">1000</td>
+<td align="center">1450</td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(\Pr(\Theta=\theta)\)</span></td>
+<td align="center">40%</td>
+<td align="center">20%</td>
+<td align="center">20%</td>
+<td align="center">20%</td>
+</tr>
+</tbody>
+</table>
+````
 
 Un assuré a été observé pendant 3 contrats annuels, et cherche à s’assurer pour une 4e année. Les sinistres réclamés et le nombre d’assurés $n_t$ pour les années $t=1,2,3,4$ sont:
 
-| Année ($t$) | $n_t$ | $s_t$ |
-|:---------------------------:|:-------------------:|:-------------------:|
-|     $1$     | $100$ | $120,000$ |
-|     $2$     | $120$ | $93,000$ |
-|     $3$     | $75$ | $99,000$ |
-|     $4$     | $120$ |          ?          |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Année (<span class="math inline">\(t\)</span>)</th>
+<th align="center"><span class="math inline">\(n_t\)</span></th>
+<th align="center"><span class="math inline">\(s_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><span class="math inline">\(1\)</span></td>
+<td align="center"><span class="math inline">\(100\)</span></td>
+<td align="center"><span class="math inline">\(120,000\)</span></td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(2\)</span></td>
+<td align="center"><span class="math inline">\(120\)</span></td>
+<td align="center"><span class="math inline">\(93,000\)</span></td>
+</tr>
+<tr class="odd">
+<td align="center"><span class="math inline">\(3\)</span></td>
+<td align="center"><span class="math inline">\(75\)</span></td>
+<td align="center"><span class="math inline">\(99,000\)</span></td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(4\)</span></td>
+<td align="center"><span class="math inline">\(120\)</span></td>
+<td align="center">?</td>
+</tr>
+</tbody>
+</table>
+````
 
 A l’aide de l’approche de Bühlmann-Straub, répondez aux questions suivantes:
 
@@ -722,23 +1069,77 @@ d.  Comparez les résultats obtenus avec un calcul bayésien.
 
 2- On suppose $S_t |\Theta=\theta \sim Poisson(\lambda_t \theta)$, avec $\Theta \sim gamma(\alpha = 1.2, \alpha=1.2)$. Deux assurés ont eu les primes *a priori* et l’expérience de sinistres suivante:
 
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
-| Année | Prime a priori assuré #1 | Sinistres réclamés assuré #1 | Prime a priori assuré #2 | Sinistres réclamés assuré #2 |
-+:=====:+:========================:+:============================:+:========================:+:============================:+
-| 1     | 0.350                    | 0                            | 0.275                    | 0                            |
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
-| 2     | 0.175                    | 2                            | 0.350                    | 2                            |
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
-| 3     | 0.250                    | 1                            | 0.350                    | 1                            |
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
-| 4     | 0.240                    | 4                            | 0.200                    | 4                            |
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
-| 5     | 0.100                    | 0                            | 0.222                    | 0                            |
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
-| 6     | 0.242                    | 1                            | 0.230                    | 1                            |
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
-| 7     | 0.200                    | ?                            | 0.200                    | ?                            |
-+-------+--------------------------+------------------------------+--------------------------+------------------------------+
+````{=html}
+<table class="table">
+<colgroup>
+<col width="7%"/>
+<col width="21%"/>
+<col width="24%"/>
+<col width="21%"/>
+<col width="24%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">Année</th>
+<th align="center">Prime a priori assuré #1</th>
+<th align="center">Sinistres réclamés assuré #1</th>
+<th align="center">Prime a priori assuré #2</th>
+<th align="center">Sinistres réclamés assuré #2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">0.350</td>
+<td align="center">0</td>
+<td align="center">0.275</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">0.175</td>
+<td align="center">2</td>
+<td align="center">0.350</td>
+<td align="center">2</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center">0.250</td>
+<td align="center">1</td>
+<td align="center">0.350</td>
+<td align="center">1</td>
+</tr>
+<tr class="even">
+<td align="center">4</td>
+<td align="center">0.240</td>
+<td align="center">4</td>
+<td align="center">0.200</td>
+<td align="center">4</td>
+</tr>
+<tr class="odd">
+<td align="center">5</td>
+<td align="center">0.100</td>
+<td align="center">0</td>
+<td align="center">0.222</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">6</td>
+<td align="center">0.242</td>
+<td align="center">1</td>
+<td align="center">0.230</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">7</td>
+<td align="center">0.200</td>
+<td align="center">?</td>
+<td align="center">0.200</td>
+<td align="center">?</td>
+</tr>
+</tbody>
+</table>
+````
 
 Pour les années 1 à 7, déterminez la prime à accorder aux assurés 1 et 2.
 
@@ -746,11 +1147,38 @@ Pour les années 1 à 7, déterminez la prime à accorder aux assurés 1 et 2.
 
 3- Le nombre de sinistres annuels est $S_{t}|\Theta=\theta \sim Poisson(\lambda_{t} \theta)$. Utilisez les informations ci-dessous. Indice: au début de la première année, l’assuré n’a pas encore d’historique de réclamations.
 
-| Année |   Prime a priori    |    Prime chargée    | Sinistres réclamés |
-|:-----:|:-------------------:|:-------------------:|:------------------:|
-|   1   |        0.150        | $a$ |         0          |
-|   2   |          ?          |         0.2         |         1          |
-|   3   | $b$ |         0.4         |         0          |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Année</th>
+<th align="center">Prime a priori</th>
+<th align="center">Prime chargée</th>
+<th align="center">Sinistres réclamés</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">0.150</td>
+<td align="center"><span class="math inline">\(a\)</span></td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">?</td>
+<td align="center">0.2</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center"><span class="math inline">\(b\)</span></td>
+<td align="center">0.4</td>
+<td align="center">0</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Trouvez la valeur de $a$;
 b.  Sachant que $\Theta \sim gamma(\alpha=2,\alpha=2)$, trouvez $b$.
@@ -777,13 +1205,50 @@ d.  Montrez que le modèle de crédibilité de Bühlmann-Straub génére la mêm
 
 5- Le nombre de sinistres annuels est $S_{t}|\Theta=\theta \sim Poisson(\lambda_{t} \theta)$. Utilisez les informations ci-dessous. Indice: au début de la première année, l’assuré n’a pas encore d’historique de réclamations.
 
-| Année | Prime a priori |    Prime chargée    | Sinistres réclamés |
-|:-----:|:--------------:|:-------------------:|:------------------:|
-|   1   |     0.150      | $a$ |         0          |
-|   2   |     0.175      |          .          |         1          |
-|   3   |     0.250      | $b$ |         0          |
-|   4   |     0.425      |          .          |         0          |
-|   5   |     0.344      | $c$ |         5          |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Année</th>
+<th align="center">Prime a priori</th>
+<th align="center">Prime chargée</th>
+<th align="center">Sinistres réclamés</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">0.150</td>
+<td align="center"><span class="math inline">\(a\)</span></td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">0.175</td>
+<td align="center">.</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center">0.250</td>
+<td align="center"><span class="math inline">\(b\)</span></td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">4</td>
+<td align="center">0.425</td>
+<td align="center">.</td>
+<td align="center">0</td>
+</tr>
+<tr class="odd">
+<td align="center">5</td>
+<td align="center">0.344</td>
+<td align="center"><span class="math inline">\(c\)</span></td>
+<td align="center">5</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Trouvez la valeur de $a$;
 
@@ -813,12 +1278,54 @@ d.  Montrez que le modèle de crédibilité de Bühlmann-Straub génére la mêm
 
 7- On suppose les résultats annuels suivants pour 2 compagnies d’assurance:
 
-| Groupe |     Statistique     | An 1 | An 2 | An 3 | An 4 |
-|:------:|:-------------------:|:----:|:----:|:----:|:----:|
-|   1    | Nombre de sinistres |  8   |  3   |  3   |  .   |
-|        |  Nombre de polices  |  4   |  1   |  2   |  2   |
-|   2    | Nombre de sinistres |  2   |  3   |  5   |  .   |
-|        |  Nombre de polices  |  1   |  1   |  2   |  2   |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Groupe</th>
+<th align="center">Statistique</th>
+<th align="center">An 1</th>
+<th align="center">An 2</th>
+<th align="center">An 3</th>
+<th align="center">An 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">8</td>
+<td align="center">3</td>
+<td align="center">3</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de polices</td>
+<td align="center">4</td>
+<td align="center">1</td>
+<td align="center">2</td>
+<td align="center">2</td>
+</tr>
+<tr class="odd">
+<td align="center">2</td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">2</td>
+<td align="center">3</td>
+<td align="center">5</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de polices</td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">2</td>
+<td align="center">2</td>
+</tr>
+</tbody>
+</table>
+````
 
 Trouvez les primes de crédibilité pour les 2 polices pour l’année 4.
 
@@ -839,14 +1346,77 @@ Trouvez la prime de crédibilité de la police 1 pour la 5e année pour un volum
 
 9 - Calculez les primes de crédibilité pour l’année $2016$ des trois flottes de véhicules suivantes, dont l’expérience est décrite ici:
 
-| Flotte |     Statistique     | 2015 | 2014 | 2013 | 2012 | 2011 |
-|:------:|:-------------------:|:----:|:----:|:----:|:----:|:----:|
-|   1    | Nombre de sinistres |  30  |  21  |  12  |  10  |  8   |
-|        | Nombre de véhicules |  40  |  45  |  31  |  15  |  19  |
-|   2    | Nombre de sinistres |  8   |  5   |  0   |  .   |  .   |
-|        | Nombre de véhicules |  24  |  23  |  22  |  .   |  .   |
-|   3    | Nombre de sinistres |  9   |  15  |  20  |  35  |  .   |
-|        | Nombre de véhicules |  34  |  39  |  52  |  60  |  .   |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Flotte</th>
+<th align="center">Statistique</th>
+<th align="center">2015</th>
+<th align="center">2014</th>
+<th align="center">2013</th>
+<th align="center">2012</th>
+<th align="center">2011</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">30</td>
+<td align="center">21</td>
+<td align="center">12</td>
+<td align="center">10</td>
+<td align="center">8</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de véhicules</td>
+<td align="center">40</td>
+<td align="center">45</td>
+<td align="center">31</td>
+<td align="center">15</td>
+<td align="center">19</td>
+</tr>
+<tr class="odd">
+<td align="center">2</td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">8</td>
+<td align="center">5</td>
+<td align="center">0</td>
+<td align="center">.</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de véhicules</td>
+<td align="center">24</td>
+<td align="center">23</td>
+<td align="center">22</td>
+<td align="center">.</td>
+<td align="center">.</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">9</td>
+<td align="center">15</td>
+<td align="center">20</td>
+<td align="center">35</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de véhicules</td>
+<td align="center">34</td>
+<td align="center">39</td>
+<td align="center">52</td>
+<td align="center">60</td>
+<td align="center">.</td>
+</tr>
+</tbody>
+</table>
+````
 
 ------------------------------------------------------------------------
 

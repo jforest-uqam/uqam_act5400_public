@@ -49,7 +49,13 @@ Cela signifie que si nous tirons au hasard une réalisation $s$ d’une variable
 On suppose que $S \sim Uniforme(100,a)$. Trouvez la condition sur le paramètre $a$ afin que la variable $S$ respecte le critère de stabilité d’ordre $(K=0.1, p=0.90)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -125,7 +131,13 @@ Les simulations nous confirment ainsi le résultat mathématique que nous avons 
 Montrez mathématiquement le résultat des dernières simulations en utilisant une loi uniforme(100,150)\$.
 :::
 
-**(Exemple à faire en exercice)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en exercice)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -135,7 +147,13 @@ Montrez mathématiquement le résultat des dernières simulations en utilisant u
 On suppose que $S \sim Normal(a,b^2)$. Trouvez la condition sur les paramètres $a$ et $b^2$ pour laquelle la variable aléatoire $S$ respecterait le critère de stabilité d’ordre $(K, p)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -181,7 +199,13 @@ ggplot() +
 Supposons que $p=0.90$. Trouvez les quantiles $Q(q)$ et $-Q(q)$ d’une loi gaussienne centrée réduite ($Normal(0,1)$).
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -189,7 +213,13 @@ Supposons que $p=0.90$. Trouvez les quantiles $Q(q)$ et $-Q(q)$ d’une loi gaus
 On suppose que $S \sim Normal(a,b^2)$. Quelle est la condition sur $a$ et $b$ pour que la variable aléatoire $S$ respecte le critère de stabilité d’ordre $(K=0.05, p=0.9)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -205,7 +235,13 @@ nous serons certains à $90\%$ que $s$ serait située entre $0.95$ et $1.05$ foi
 On suppose que $S \sim Normal(1000,b^2)$. Quelle est la condition sur $b$ pour que la variable aléatoire $S$ respecte le critère de stabilité d’ordre $(K=0.05; p=0.9)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -262,7 +298,13 @@ Vérifions ce que serait l’impact d’une augmentation de 10% de la valeur de 
 Montrez mathématiquement le résultat précédent, avec une augmentation de 10% de la valeur de $b$.
 :::
 
-**(Exemple à faire en exercice)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en exercice)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -303,7 +345,13 @@ $$\begin{eqnarray*}
 \end{eqnarray*}$$
 :::
 
-**(Développements à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développements à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -318,7 +366,13 @@ $$\begin{eqnarray*}
 \end{eqnarray*}$$
 :::
 
-**(Exemple à faire en exercice)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en exercice)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -340,7 +394,13 @@ Calculez $E[S]$ et $Var[S]$ lorsque
 - Tous les $X_i, i=1, \ldots, N$ sont fixes.
 :::
 
-**(Exemple à faire en exercice)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en exercice)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -354,7 +414,13 @@ où $\xrightarrow{loi}$ désigne la convergence en loi, laquelle garantit que:
 $$\Pr\left(\frac{X^{(n)} - n \mu_X}{ \sqrt{n} \sigma_X} \le x\right) \rightarrow \Phi(x) \text{ quelque soit $x$ lorsque } n \rightarrow \infty$$
 :::
 
-**(Preuve: voir les cours MAT1070 ou ACT2100.)**
+````{=html}
+<details ><summary><strong>(Preuve: voir les cours MAT1070 ou ACT2100.)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -368,7 +434,13 @@ $$\lambda_{cc} = \left(\frac{Q(q)}{K}\right)^2 \left[1 + \frac{Var[X]}{E[X]^2} \
 où $\lambda_{cc}$ correspond au seuil de stabilité, si on tient compte de la fréquence $N$ et de la sévérité $X$.
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -384,7 +456,13 @@ $$\lambda_{cc} = \left(\frac{Q(q)}{K}\right)^2 \left[1 + \frac{Var[X]}{E[X]^2} \
 On suppose que la variable aléatoire $S$ suit une somme composée, avec $N \sim Poisson(\lambda)$ et $X_i \sim Exponentiel(\beta)$. Trouvez $\lambda_{cc}$ d’ordre $(K = 0.05, p=0.95)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -462,7 +540,13 @@ $$\lambda_{0} = \left(\frac{Q(q)}{K}\right)^2$$
 où $\lambda_{0}$ correspond au seuil de stabilité, si on tient compte uniquement de la fréquence $N$.
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -484,7 +568,13 @@ $$n_{cc}^S = \lambda_{0} \left[\frac{Var[X]}{E[X]^2} \right]$$
 où $n_{cc}^S$ correspond au seuil de stabilité, si on tient compte uniquement de la sévérité des variables $X_i, i=1, \ldots, n$.
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -492,7 +582,13 @@ où $n_{cc}^S$ correspond au seuil de stabilité, si on tient compte uniquement 
 On suppose que la variable aléatoire $S$ suit une somme composée, avec $N \sim Poisson(\lambda)$ et $X_i \sim Exponentiel(\beta)$. Trouvez $\lambda_{0}$ et $n_{cc}^S$ d’ordre $(K = 0.05, p=0.95)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -502,7 +598,13 @@ Le critère de stabilité pour une somme composée peut s’exprimer comme la so
 $$\lambda_{cc} = \lambda_{0} + n_{cc}^S$$
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -534,7 +636,13 @@ Nous travaillons ave les deux situations suivantes:
 Proposez une tarification de $S$, i.e. $E[S]=\mu_{S}$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -565,16 +673,45 @@ Les actuaires supposent que la variable aléatoire $S$ modélisant la charge tot
 
 L’historique de sinistre des deux constructeurs, et celui de l’industrie, sont résumés dans le tableau suivant:
 
-|    Cie.    | Charge pure | Nb. de sin. |
-|:----------:|:-----------:|:-----------:|
-| Bombardier |    12.51    |    3,251    |
-|  Pangloss  |    11.49    |     983     |
-| Industrie  |    18.23    |   49,486    |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Cie.</th>
+<th align="center">Charge pure</th>
+<th align="center">Nb. de sin.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">Bombardier</td>
+<td align="center">12.51</td>
+<td align="center">3,251</td>
+</tr>
+<tr class="even">
+<td align="center">Pangloss</td>
+<td align="center">11.49</td>
+<td align="center">983</td>
+</tr>
+<tr class="odd">
+<td align="center">Industrie</td>
+<td align="center">18.23</td>
+<td align="center">49,486</td>
+</tr>
+</tbody>
+</table>
+````
 
 Pour la charge totale, indiquez si la variable $S$ de la sinistralité de Pangloss Automobile, et celle de Bombardier, sont stables d’ordre $(K = 0.05, p=0.90)$.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -582,7 +719,13 @@ Pour la charge totale, indiquez si la variable $S$ de la sinistralité de Panglo
 Pour les deux constructeurs, proposez une tarification de $S$ (trouvez un estimateur de $E[S]=\mu_{S}$).
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 

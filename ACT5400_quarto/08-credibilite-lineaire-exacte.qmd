@@ -56,7 +56,13 @@ La constate de normalisation qu’on peut noter $B(\omega, \phi)$ correspond à:
 $$B(\omega, \phi) = \exp\left[ \frac{a(\omega)}{\phi}\right] =  \int_D c(y, \phi) \exp\left[ \frac{y \omega}{\phi}\right]dy$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -68,7 +74,13 @@ $$E[Y] = a'(\omega)$$
 où $a'(\omega)$ est la première dérivée de $a(\omega)$ par rapport à $\omega$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -80,7 +92,13 @@ $$Var[Y] = \phi a''(\omega)$$
 avec $a''(\omega)$ la seconde dérivée de $a(\omega)$ par rapport à $\omega$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -116,7 +134,13 @@ a(\omega) &=& n \ln(1+e^{\omega})\\
 \end{eqnarray*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -142,7 +166,13 @@ $$\begin{eqnarray*}
 Calculez l’espérance et la variance de la binomiale.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -165,7 +195,13 @@ a(\omega) &=& \lambda \\
 \end{eqnarray*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -183,7 +219,13 @@ $$\begin{eqnarray*}
 Calculez l’espérance et la variance de la Poisson.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -206,7 +248,13 @@ a(\omega) &=& \mu^2/2\\
 \end{eqnarray*}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -266,7 +314,13 @@ a(\omega) &=& -\log(-\omega)\\
 
 ------------------------------------------------------------------------
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -287,7 +341,13 @@ Var[Y] &=& \frac{\mu^2}{\delta}
 \end{eqnarray*}$$
 :::
 
-**Exercice à faire à la maison**
+````{=html}
+<details ><summary><strong>Exercice à faire à la maison</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -320,7 +380,13 @@ et que la densité de $\Theta$ de paramètres $\kappa_1$ et $\kappa_2$, peut s�
 $$g(\theta) = \frac{\exp(\kappa_1 \theta - \kappa_2 a(\theta))}{d(\kappa_1, \kappa_2)}$$ où $a(\theta)$ est le même que celui observé dans la densité conditionnelle $f(s_t|\Theta=\theta)$, alors la distribution de la variable aléatoire $\Theta$ est conjuguée à la distribution de $S_t|\Theta$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -330,7 +396,13 @@ Si $\Theta$ est une variable aléatoire continue, montrez que:
 $$d(\kappa_1, \kappa_2) = \int_{D} \exp(\kappa_1 \theta - \kappa_2 a(\theta)) d\theta$$
 :::
 
-**Exercice à faire à la maison**
+````{=html}
+<details ><summary><strong>Exercice à faire à la maison</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -391,7 +463,13 @@ $$f(s_t|\Theta^*=\theta^*) = c(s_t, \phi) \exp\left[ \frac{s_t \theta^* - a(\the
 b.  Proposez une forme de la distribution de l’hétérogénéité qui serait conjuguée à la Poisson.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -409,7 +487,13 @@ Bien que ce soit une résultat intéressant, ce n’est pas exactement ce qu’o
 Pour obtenir la densité de $\Theta$ à partir de la densité de $\Theta^* = \ell(\Theta)$, nous devons effectuer un changement de variable. On se rappelle qu’un changement de variable implique l’ajout d’un jacobien dans la fonction de densité.
 :::
 
-**Revoir le cours MAT1700**
+````{=html}
+<details ><summary><strong>Revoir le cours MAT1700</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -419,7 +503,13 @@ a) Exprimez la densité de l’hétérogénéité conjuguée en fonction de $\Th
 b) Trouvez la densité *a posteriori* de $\Theta|s_1, \ldots, s_T$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -429,7 +519,13 @@ a) Proposez une forme de la distribution de l’hétérogénéité qui serait co
 b) Trouvez la densité *a posteriori* de $\Theta|s_1, \ldots, s_T$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -449,9 +545,15 @@ $$\begin{eqnarray*}
 \end{eqnarray*}$$
 :::
 
-**Développement**
+````{=html}
+<details ><summary><strong>Développement</strong></summary>
+````
 
 Voir la preuve au début du chapitre.
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -459,7 +561,13 @@ Voir la preuve au début du chapitre.
 On suppose que $S_t|\Theta \sim Normal(\Theta, \sigma^2)$, calculez la prime de risque.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -471,7 +579,9 @@ Pour la distribution conditionnelle et la distribution de l’hétérogénéité
 $$\mu = E[\mu(\Theta)] = \frac{\kappa_1}{\kappa_2}.$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
 
 ------------------------------------------------------------------------
 
@@ -479,9 +589,19 @@ $$\mu = E[\mu(\Theta)] = \frac{\kappa_1}{\kappa_2}.$$
 Vérifiez le résultat précédent avec les cas de la Poisson-gamma et de la binomiale-béta.
 :::
 
-**Développement à faire en exercice**
+````{=html}
+<details ><summary><strong>Développement à faire en exercice</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
+
+````{=html}
+</details>
+````
 
 ### Prime prédictive {#sec-prime-predictive}
 
@@ -491,7 +611,13 @@ Pour la distribution conditionnelle et la distribution de l’hétérogénéité
 $$E[\mu(\Theta)|s_1,\ldots,s_T] = \frac{\kappa_1^*}{\kappa_2^*}.$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -505,7 +631,13 @@ avec un coefficient de crédibilité égal à:
 $$\mathbf{Z} =  \frac{T}{\kappa_2 + T}$$
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -528,7 +660,13 @@ c.  la prime bayésienne,
 d.  le coefficient de crédibilité $\mathbf{Z}$.
 :::
 
-**(Développement à faire en classe)**
+````{=html}
+<details ><summary><strong>(Développement à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -541,7 +679,13 @@ c.  la prime bayésienne,
 d.  le coefficient de crédibilité $\mathbf{Z}$.
 :::
 
-**Développement à faire en exercice**
+````{=html}
+<details ><summary><strong>Développement à faire en exercice</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 

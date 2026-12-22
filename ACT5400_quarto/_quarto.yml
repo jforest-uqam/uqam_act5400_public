@@ -25,6 +25,8 @@ book:
 format:
   html:
     theme: cosmo
+    css: styles.css
+    fig-align: center
     toc: true
 
 lang: fr

@@ -1,5 +1,6 @@
 Conversion report
 =================
+layout: book
 blocks:code: 67
 blocks:output: 46
 box:corollary: 2
@@ -8,6 +9,8 @@ box:example: 65
 box:exercise: 26
 box:proposition: 70
 box:theorem: 9
+collapsible blocks: 124
 cross-references: 9
+tables kept as HTML: 38
 
 0 warning(s):

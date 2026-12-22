@@ -169,11 +169,17 @@ La **prime** correspond ainsi à la constante $p$ qui approche le plus possible 
 La constante $p$ qui d’une variable aléatoire $S$ au sens de l’erreur quadratique est la moyenne.
 :::
 
-**Démonstration**
+````{=html}
+<details ><summary><strong>Démonstration</strong></summary>
+````
 
 ::: graybox
 Revoir le cours ACT2060 Applications probabilistes des risques actuariels, chapitre 2, pour la démonstration.
 :::
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -201,7 +207,13 @@ Une manière simple de calculer plus facilement cette valeur pourrait être de c
 Utilisez le théorême des probabilités totales pour exprimer $\Pr[A=1]$ en fonction de la météo.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -225,7 +237,13 @@ Il serait superflu à ce moment du cours de faire des exemples d’applications 
 Le **théorème de l’espérance totale** indique que $$E[X] = E[E[X|Y]]$$.
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -233,7 +251,13 @@ Le **théorème de l’espérance totale** indique que $$E[X] = E[E[X|Y]]$$.
 Le **théorème de la variance totale** indique que $$Var[X] = Var[E[X|Y]]+E[Var[X|Y]]$$.
 :::
 
-**(Preuve à faire en classe)**
+````{=html}
+<details ><summary><strong>(Preuve à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -241,9 +265,15 @@ Le **théorème de la variance totale** indique que $$Var[X] = Var[E[X|Y]]+E[Var
 Un corollaire du théorème de la variance totale est que $$Cov[X,Y] = Cov[E[X|Z], E[Y|Z] ] + E[Cov[X,Y|Z]]$$
 :::
 
-**(Preuve à faire à la maison.)**
+````{=html}
+<details ><summary><strong>(Preuve à faire à la maison.)</strong></summary>
+````
 
 Le développement se fait comme pour le cas du théorème de la variance totale.
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 

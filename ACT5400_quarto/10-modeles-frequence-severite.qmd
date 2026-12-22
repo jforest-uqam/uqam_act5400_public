@@ -71,15 +71,64 @@ Dans ce chapitre, nous mettrons de l’avant les modèles de fréquence-sévéri
 
 Avant de développer les modèles mathématiques, il est pertinent de comprendre la structure des données d’un assureur. Pour un assuré spécifique, les données en assurance ont typiquement la forme suivante:
 
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ | $s_t$ |
-+====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
-| 1                   | 0.250               | 5000                | 3                   | 1000                | 3500                | 7500                | 12,000              |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 2                   | 0.195               | 7500                | 0                   | .                   | .                   | .                   | 0                   |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 3                   | 0.125               | 8625                | 2                   | 11,500              | 450                 | .                   | 11,950              |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+````{=html}
+<table class="table">
+<colgroup>
+<col width="15%"/>
+<col width="16%"/>
+<col width="12%"/>
+<col width="9%"/>
+<col width="11%"/>
+<col width="12%"/>
+<col width="11%"/>
+<col width="9%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right"><span class="math inline">\(t\)</span></th>
+<th align="center"><span class="math inline">\(\lambda_t\)</span></th>
+<th align="center"><span class="math inline">\(\kappa_t\)</span></th>
+<th align="center"><span class="math inline">\(n_t\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,1}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,2}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,3}\)</span></th>
+<th align="center"><span class="math inline">\(s_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="center">0.250</td>
+<td align="center">5000</td>
+<td align="center">3</td>
+<td align="center">1000</td>
+<td align="center">3500</td>
+<td align="center">7500</td>
+<td align="center">12,000</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="center">0.195</td>
+<td align="center">7500</td>
+<td align="center">0</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">0</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="center">0.125</td>
+<td align="center">8625</td>
+<td align="center">2</td>
+<td align="center">11,500</td>
+<td align="center">450</td>
+<td align="center">.</td>
+<td align="center">11,950</td>
+</tr>
+</tbody>
+</table>
+````
 
 avec:
 
@@ -124,30 +173,122 @@ Ainsi, une stratégie habituellement utilisée en actuariat pour l’analyse de 
 ::: {#exm-unlabeled-div-105}
 On reprend le tableau suivant listant l’expérience de sinistres d’un seul assuré observé sur 3 contrats:
 
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ | $s_t$ |
-+====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
-| 1                   | 0.250               | 5000                | 3                   | 1000                | 3500                | 7500                | 12,000              |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 2                   | 0.195               | 7500                | 0                   | .                   | .                   | .                   | 0                   |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 3                   | 0.125               | 8625                | 2                   | 11,500              | 450                 | .                   | 11,950              |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+````{=html}
+<table class="table">
+<colgroup>
+<col width="15%"/>
+<col width="16%"/>
+<col width="12%"/>
+<col width="9%"/>
+<col width="11%"/>
+<col width="12%"/>
+<col width="11%"/>
+<col width="9%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right"><span class="math inline">\(t\)</span></th>
+<th align="center"><span class="math inline">\(\lambda_t\)</span></th>
+<th align="center"><span class="math inline">\(\kappa_t\)</span></th>
+<th align="center"><span class="math inline">\(n_t\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,1}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,2}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,3}\)</span></th>
+<th align="center"><span class="math inline">\(s_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="center">0.250</td>
+<td align="center">5000</td>
+<td align="center">3</td>
+<td align="center">1000</td>
+<td align="center">3500</td>
+<td align="center">7500</td>
+<td align="center">12,000</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="center">0.195</td>
+<td align="center">7500</td>
+<td align="center">0</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">0</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="center">0.125</td>
+<td align="center">8625</td>
+<td align="center">2</td>
+<td align="center">11,500</td>
+<td align="center">450</td>
+<td align="center">.</td>
+<td align="center">11,950</td>
+</tr>
+</tbody>
+</table>
+````
 
 Convertissez la base de données en base de données des réclamations.
 :::
 
-**(Exemple à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exemple à faire en classe)</strong></summary>
+````
 
-| $k$ | $t_k$ | $\kappa_k$ | $x_{k}$ |
-|:--:|:--:|:--:|:--:|
-| 1 | 1 | 5000 | 1000 |
-| 2 | 1 | 5000 | 3500 |
-| 3 | 1 | 5000 | 7500 |
-| 4 | 3 | 8625 | 11,500 |
-| 5 | 3 | 8625 | 450 |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center"><span class="math inline">\(k\)</span></th>
+<th align="center"><span class="math inline">\(t_k\)</span></th>
+<th align="center"><span class="math inline">\(\kappa_k\)</span></th>
+<th align="center"><span class="math inline">\(x_{k}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">5000</td>
+<td align="center">1000</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">1</td>
+<td align="center">5000</td>
+<td align="center">3500</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="center">1</td>
+<td align="center">5000</td>
+<td align="center">7500</td>
+</tr>
+<tr class="even">
+<td align="center">4</td>
+<td align="center">3</td>
+<td align="center">8625</td>
+<td align="center">11,500</td>
+</tr>
+<tr class="odd">
+<td align="center">5</td>
+<td align="center">3</td>
+<td align="center">8625</td>
+<td align="center">450</td>
+</tr>
+</tbody>
+</table>
+````
 
 La base de données des réclamations a ainsi $n_{\bullet} = 5$ observations. Chaque réclamation $k$ a son contrat $t_k$ qui lui est associé, de même que la bonne valeur de $\kappa_k$ qui a été récupérée en associant une réclamation à son contrat $t$.
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -333,17 +474,58 @@ avec $\lambda_t$ et $\kappa_k$ les primes *a priori* de la fréquence et de la s
 
 - Pour la fréquence:
 
-  |  Profils fréquence  |  #1  |  #2  |
-  |:-------------------:|:----:|:----:|
-  | $\Theta_N$ | 0.75 | 1.25 |
-  | $\Pr(\Theta_N)$ | 50%  | 50%  |
+  ````{=html}
+  <table class="table">
+  <thead>
+  <tr class="header">
+  <th align="center">Profils fréquence</th>
+  <th align="center">#1</th>
+  <th align="center">#2</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr class="odd">
+  <td align="center"><span class="math inline">\(\Theta_N\)</span></td>
+  <td align="center">0.75</td>
+  <td align="center">1.25</td>
+  </tr>
+  <tr class="even">
+  <td align="center"><span class="math inline">\(\Pr(\Theta_N)\)</span></td>
+  <td align="center">50%</td>
+  <td align="center">50%</td>
+  </tr>
+  </tbody>
+  </table>
+  ````
 
 - Pour la sévérité:
 
-|  Profils sévérité   | #1  |  #2  |  #3  |
-|:-------------------:|:---:|:----:|:----:|
-| $\Theta_X$ | 0.6 | 1.00 | 1.16 |
-| $\Pr(\Theta_X)$ | 20% | 30%  | 50%  |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Profils sévérité</th>
+<th align="center">#1</th>
+<th align="center">#2</th>
+<th align="center">#3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center"><span class="math inline">\(\Theta_X\)</span></td>
+<td align="center">0.6</td>
+<td align="center">1.00</td>
+<td align="center">1.16</td>
+</tr>
+<tr class="even">
+<td align="center"><span class="math inline">\(\Pr(\Theta_X)\)</span></td>
+<td align="center">20%</td>
+<td align="center">30%</td>
+<td align="center">50%</td>
+</tr>
+</tbody>
+</table>
+````
 
 On supposera que les hétérogénéités $\Theta_N$ et $\Theta_X$ sont indépendantes. Nous avons ainsi 2 types d’assurés pour la fréquence de réclamations, et 3 types d’assurés pour la sévérité.
 
@@ -352,22 +534,79 @@ Calculez les éléments suivants pour la fréquence et pour la sévérité:
 a.  La prime collective,\
 b.  La prime prédictive de l’assuré au temps $T=4$, pour les composantes de fréquence et de la sévérité si un assuré a eu l’historique de réclamations suivant:
 
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ |
-+====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
-| 1                   | 0.250               | 5000                | 3                   | 1000                | 3500                | 7500                |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 2                   | 0.195               | 7500                | 0                   | .                   | .                   | .                   |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 3                   | 0.125               | 8625                | 2                   | 11,500              | 450                 | .                   |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 4                   | 0.265               | 6500                | ?                   | ?                   | ?                   | ?                   |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+````{=html}
+<table class="table">
+<colgroup>
+<col width="16%"/>
+<col width="18%"/>
+<col width="14%"/>
+<col width="10%"/>
+<col width="12%"/>
+<col width="14%"/>
+<col width="12%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right"><span class="math inline">\(t\)</span></th>
+<th align="center"><span class="math inline">\(\lambda_t\)</span></th>
+<th align="center"><span class="math inline">\(\kappa_t\)</span></th>
+<th align="center"><span class="math inline">\(n_t\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,1}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,2}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,3}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="center">0.250</td>
+<td align="center">5000</td>
+<td align="center">3</td>
+<td align="center">1000</td>
+<td align="center">3500</td>
+<td align="center">7500</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="center">0.195</td>
+<td align="center">7500</td>
+<td align="center">0</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">.</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="center">0.125</td>
+<td align="center">8625</td>
+<td align="center">2</td>
+<td align="center">11,500</td>
+<td align="center">450</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="center">0.265</td>
+<td align="center">6500</td>
+<td align="center">?</td>
+<td align="center">?</td>
+<td align="center">?</td>
+<td align="center">?</td>
+</tr>
+</tbody>
+</table>
+````
 :::
 
 ------------------------------------------------------------------------
 
-**(Exercice à faire en classe)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en classe)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -407,7 +646,13 @@ Nous reprenons l’exemple précédent. Calculez la prime collective et la prime
 
 ------------------------------------------------------------------------
 
-**(Exercice à faire en exercice)**
+````{=html}
+<details ><summary><strong>(Exercice à faire en exercice)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -425,7 +670,13 @@ b.  Calculez la prime de crédibilité de Bühlmann-Straub pour la sévérité;
 c.  Proposez une prime de crédibilité de la charge pure en utilisant les résultats de a) et b).
 :::
 
-**(Exercice à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Exercice à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
@@ -438,14 +689,70 @@ Toutefois, les approches non-paramétriques des modèles de Buhlmann et de Buhlm
 ::: {#exm-unlabeled-div-114}
 On utilise les deux flottes de véhicules suivantes, dont l’expérience est décrite ici:
 
-| Flotte |     Statistique     |  2015   |  2014   |  2013   | 2012 |
-|:------:|:-------------------:|:-------:|:-------:|:-------:|:----:|
-|   1    |    Charge totale    | 342,500 | 281,450 | 182,150 |  .   |
-|        | Nombre de sinistres |    3    |    2    |    1    |  .   |
-|        | Nombre de véhicules |   20    |   24    |   21    |  19  |
-|   2    |    Charge totale    | 510,195 | 420,300 | 398,415 |  .   |
-|        | Nombre de sinistres |    2    |    1    |    1    |  .   |
-|        | Nombre de véhicules |   40    |   33    |   29    |  31  |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Flotte</th>
+<th align="center">Statistique</th>
+<th align="center">2015</th>
+<th align="center">2014</th>
+<th align="center">2013</th>
+<th align="center">2012</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">Charge totale</td>
+<td align="center">342,500</td>
+<td align="center">281,450</td>
+<td align="center">182,150</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">3</td>
+<td align="center">2</td>
+<td align="center">1</td>
+<td align="center">.</td>
+</tr>
+<tr class="odd">
+<td align="center"></td>
+<td align="center">Nombre de véhicules</td>
+<td align="center">20</td>
+<td align="center">24</td>
+<td align="center">21</td>
+<td align="center">19</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">Charge totale</td>
+<td align="center">510,195</td>
+<td align="center">420,300</td>
+<td align="center">398,415</td>
+<td align="center">.</td>
+</tr>
+<tr class="odd">
+<td align="center"></td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">2</td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de véhicules</td>
+<td align="center">40</td>
+<td align="center">33</td>
+<td align="center">29</td>
+<td align="center">31</td>
+</tr>
+</tbody>
+</table>
+````
 
 a.  Proposez une prime de crédibilité de la charge totale en utilisant l’approche de Buhlmann-Straub;
 b.  Proposez une prime de crédibilité de la fréquence en utilisant l’approche de Buhlmann-Straub;
@@ -457,28 +764,117 @@ d.  Comparez les primes de l’approche fréquence-sévérité avec celles de l�
 
 Pour répondre aux questions a) et b), comme nous avons vu dans le chapitre sur la crédibilité de Buhlmann-Straub, nous devons convertir les sinistralités en sinistralités normalisées. Nous aurions ainsi les sinistralités normalisées suivantes:
 
-| Flotte |     Statistique     |  2015  |  2014  |  2013  | 2012 |
-|:------:|:-------------------:|:------:|:------:|:------:|:----:|
-|   1    |    Charge totale    | 17,125 | 11,727 | 8,674  |  .   |
-|        | Nombre de sinistres | 0.150  | 0.083  | 0.048  |  .   |
-|   2    |    Charge totale    | 12,755 | 12,736 | 13,738 |  .   |
-|        | Nombre de sinistres | 0.050  | 0.030  | 0.034  |  .   |
+````{=html}
+<table class="table">
+<thead>
+<tr class="header">
+<th align="center">Flotte</th>
+<th align="center">Statistique</th>
+<th align="center">2015</th>
+<th align="center">2014</th>
+<th align="center">2013</th>
+<th align="center">2012</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">Charge totale</td>
+<td align="center">17,125</td>
+<td align="center">11,727</td>
+<td align="center">8,674</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">0.150</td>
+<td align="center">0.083</td>
+<td align="center">0.048</td>
+<td align="center">.</td>
+</tr>
+<tr class="odd">
+<td align="center">2</td>
+<td align="center">Charge totale</td>
+<td align="center">12,755</td>
+<td align="center">12,736</td>
+<td align="center">13,738</td>
+<td align="center">.</td>
+</tr>
+<tr class="even">
+<td align="center"></td>
+<td align="center">Nombre de sinistres</td>
+<td align="center">0.050</td>
+<td align="center">0.030</td>
+<td align="center">0.034</td>
+<td align="center">.</td>
+</tr>
+</tbody>
+</table>
+````
 
 Dans un tel cas, en utilisant les équations de $\widehat{M^2}$, $\widehat{\Sigma^2}$, etc. du chapitre précédent, il est possible de répondre aux questions a) et b).
 
-**(Développement à faire à la maison)**
+````{=html}
+<details ><summary><strong>(Développement à faire à la maison)</strong></summary>
+````
+
+````{=html}
+</details>
+````
 
 ------------------------------------------------------------------------
 
 Il est néanmoins intéressant de réaliser que nous pouvons aussi faire une analyse de la crédibilité à accorder à la sévérité. Ainsi, en prenant le détail de chaque sinistre, nous pourrions avoir:
 
-+------------+--------------+---------+---------+---------+---------+---------+---------+
-| Flotte     | Statistique  | Sin.#1  | Sin.#2  | Sin.#3  | Sin.#4  | Sin.#5  | Sin.#6  |
-+:==========:+:============:+:=======:+:=======:+:=======:+:=======:+:=======:+:=======:+
-| 1          | Sévérité     | 152,101 | 89,400  | 100,999 | 164,800 | 116,650 | 182,150 |
-+------------+--------------+---------+---------+---------+---------+---------+---------+
-| 2          | Sévérité     | 271,590 | 238,605 | 420,300 | 398,415 | .       | .       |
-+------------+--------------+---------+---------+---------+---------+---------+---------+
+````{=html}
+<table class="table">
+<colgroup>
+<col width="19%"/>
+<col width="22%"/>
+<col width="9%"/>
+<col width="9%"/>
+<col width="9%"/>
+<col width="9%"/>
+<col width="9%"/>
+<col width="9%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center">Flotte</th>
+<th align="center">Statistique</th>
+<th align="center">Sin.#1</th>
+<th align="center">Sin.#2</th>
+<th align="center">Sin.#3</th>
+<th align="center">Sin.#4</th>
+<th align="center">Sin.#5</th>
+<th align="center">Sin.#6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="center">Sévérité</td>
+<td align="center">152,101</td>
+<td align="center">89,400</td>
+<td align="center">100,999</td>
+<td align="center">164,800</td>
+<td align="center">116,650</td>
+<td align="center">182,150</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="center">Sévérité</td>
+<td align="center">271,590</td>
+<td align="center">238,605</td>
+<td align="center">420,300</td>
+<td align="center">398,415</td>
+<td align="center">.</td>
+<td align="center">.</td>
+</tr>
+</tbody>
+</table>
+````
 
 Encore une fois, en utilisant les équations de $\widehat{M^2}$, $\widehat{\Sigma^2}$, etc. du chapitre précédent, il est possible de répondre aux questions a) et b).
 
@@ -504,18 +900,83 @@ Bien que le sujet soit intéressant, par manque de temps, nous arrêterons ici p
 
 1- En supposant la notation utilisée dans le chapitre pour les différentes variables, transformez cette petite base de données fictive contenant les 5 contrats de deux assurés en base de données de réclamations.
 
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| $t$ | $\lambda_t$ | $\kappa_t$ | $n_t$ | $x_{t,1}$ | $x_{t,2}$ | $x_{t,3}$ | $s_t$ |
-+====================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+:===================:+
-| 1                   | 0.250               | 5000                | 2                   | 8000                | 3500                | .                   | 12,000              |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 2                   | 0.295               | 5500                | 0                   | .                   | .                   | .                   | 0                   |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 3                   | 0.125               | 8725                | 2                   | 11,500              | 450                 | .                   | 11,950              |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 4                   | 0.225               | 6250                | 0                   | .                   | .                   | .                   | 0                   |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
-| 5                   | 0.125               | 4000                | 1                   | 1,500               | .                   | .                   | 11,950              |
-+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+---------------------+
+````{=html}
+<table class="table">
+<colgroup>
+<col width="15%"/>
+<col width="16%"/>
+<col width="12%"/>
+<col width="9%"/>
+<col width="11%"/>
+<col width="12%"/>
+<col width="11%"/>
+<col width="9%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right"><span class="math inline">\(t\)</span></th>
+<th align="center"><span class="math inline">\(\lambda_t\)</span></th>
+<th align="center"><span class="math inline">\(\kappa_t\)</span></th>
+<th align="center"><span class="math inline">\(n_t\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,1}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,2}\)</span></th>
+<th align="center"><span class="math inline">\(x_{t,3}\)</span></th>
+<th align="center"><span class="math inline">\(s_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="center">0.250</td>
+<td align="center">5000</td>
+<td align="center">2</td>
+<td align="center">8000</td>
+<td align="center">3500</td>
+<td align="center">.</td>
+<td align="center">12,000</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="center">0.295</td>
+<td align="center">5500</td>
+<td align="center">0</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">0</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="center">0.125</td>
+<td align="center">8725</td>
+<td align="center">2</td>
+<td align="center">11,500</td>
+<td align="center">450</td>
+<td align="center">.</td>
+<td align="center">11,950</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="center">0.225</td>
+<td align="center">6250</td>
+<td align="center">0</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">0</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="center">0.125</td>
+<td align="center">4000</td>
+<td align="center">1</td>
+<td align="center">1,500</td>
+<td align="center">.</td>
+<td align="center">.</td>
+<td align="center">11,950</td>
+</tr>
+</tbody>
+</table>
+````
 
 2- Faire les exemples non-complétés du chapitre.
